@@ -213,6 +213,40 @@
     }
     .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 
+    .date-ar-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .date-ar-wrap input[type="text"] {
+      padding-right: 36px;
+    }
+    .date-ar-btn {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .date-ar-btn:hover { background: rgba(59, 130, 246, 0.16); color: var(--text-primary); }
+    .date-ar-native {
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     /* ================= SURFACES & CARDS (INTERCALADO AZUL / ROJO) ================= */
     .panel {
       background: linear-gradient(180deg, var(--bg-surface-top) 0%, var(--bg-surface) 100%);
@@ -1516,9 +1550,97 @@
         .replace(/'/g, '&#39;');
     }
 
+    function fmtDateAR(dateStr, fallback = '—') {
+      if (!dateStr) return fallback;
+      const s = String(dateStr).trim();
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+      const ar = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (ar) return s;
+      return s;
+    }
+
+    function parseDateAR(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      let d, m, y;
+      const ar = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (ar) {
+        d = Number(ar[1]); m = Number(ar[2]); y = Number(ar[3]);
+      } else if (iso) {
+        y = Number(iso[1]); m = Number(iso[2]); d = Number(iso[3]);
+      } else {
+        return null;
+      }
+      if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function maskDateAR(input) {
+      const digits = input.value.replace(/\D/g, '').slice(0, 8);
+      let out = digits;
+      if (digits.length > 4) out = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      else if (digits.length > 2) out = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      input.value = out;
+      const iso = parseDateAR(out);
+      const nativeEl = document.getElementById(input.id + '__native');
+      if (nativeEl && iso) nativeEl.value = iso;
+    }
+
+    function openNativeDatePicker(id) {
+      const nativeEl = document.getElementById(id + '__native');
+      if (!nativeEl) return;
+      const curIso = parseDateAR(document.getElementById(id)?.value);
+      if (curIso) nativeEl.value = curIso;
+      if (typeof nativeEl.showPicker === 'function') {
+        try { nativeEl.showPicker(); return; } catch (e) {}
+      }
+      nativeEl.focus();
+      nativeEl.click();
+    }
+
+    function syncFromNativeDate(id, isoVal) {
+      const txtEl = document.getElementById(id);
+      if (txtEl && isoVal) txtEl.value = fmtDateAR(isoVal, '');
+    }
+
+    function renderDateInputAR(id, isoVal, required = false) {
+      return `
+        <div class="date-ar-wrap">
+          <input id="${id}" type="text" inputmode="numeric" maxlength="10" class="mono" placeholder="dd/mm/aaaa"
+            pattern="\\d{2}/\\d{2}/\\d{4}" title="Formato día/mes/año (ej: 24/12/2026)"
+            ${required ? 'required' : ''} value="${escapeHtml(fmtDateAR(isoVal, ''))}"
+            oninput="maskDateAR(this)" />
+          <button type="button" class="date-ar-btn" tabindex="-1" title="Elegir en calendario" onclick="openNativeDatePicker('${id}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </button>
+          <input id="${id}__native" type="date" class="date-ar-native" tabindex="-1" value="${escapeHtml(parseDateAR(isoVal) || '')}"
+            onchange="syncFromNativeDate('${id}', this.value)" />
+        </div>
+      `;
+    }
+
+    function readDateInputISO(id, required = false) {
+      const raw = document.getElementById(id)?.value?.trim() || '';
+      if (!raw) return required ? null : '';
+      const iso = parseDateAR(raw);
+      if (iso === null) {
+        toast('Fecha inválida: usá formato día/mes/año (ej: 24/12/2026)', 'danger');
+        document.getElementById(id)?.focus();
+      }
+      return iso;
+    }
+
     function daysUntil(dateStr) {
       if (!dateStr) return null;
-      const parts = String(dateStr).split('-').map(Number);
+      const iso = parseDateAR(dateStr);
+      if (!iso) return null;
+      const parts = iso.split('-').map(Number);
       if (parts.length !== 3) return null;
       const target = new Date(parts[0], parts[1] - 1, parts[2]);
       const now = new Date();
@@ -1529,9 +1651,10 @@
     function docBadge(dateStr, label) {
       const d = daysUntil(dateStr);
       if (d === null) return `<span class="badge badge-neutral">${escapeHtml(label)}: Sin fecha</span>`;
-      if (d < 0) return `<span class="badge badge-danger"><span class="badge-dot"></span>${escapeHtml(label)}: Vencido (${Math.abs(d)}d)</span>`;
-      if (d <= 30) return `<span class="badge badge-warn"><span class="badge-dot"></span>${escapeHtml(label)}: Vence en ${d}d</span>`;
-      return `<span class="badge badge-ok">${escapeHtml(label)}: OK (${dateStr})</span>`;
+      const f = fmtDateAR(dateStr);
+      if (d < 0) return `<span class="badge badge-danger"><span class="badge-dot"></span>${escapeHtml(label)}: Vencido (${f})</span>`;
+      if (d <= 30) return `<span class="badge badge-warn"><span class="badge-dot"></span>${escapeHtml(label)}: Vence ${f} (${d}d)</span>`;
+      return `<span class="badge badge-ok">${escapeHtml(label)}: OK (${f})</span>`;
     }
 
     function statusBadge(st) {
@@ -1611,7 +1734,7 @@
               severity: d < 0 ? 'danger' : 'warn',
               sort: d,
               title: `${u.patente} — ${label}`,
-              meta: d < 0 ? `Vencido hace ${Math.abs(d)} días (${dt})` : `Vence en ${d} días (${dt})`,
+              meta: d < 0 ? `Vencido hace ${Math.abs(d)} días (${fmtDateAR(dt)})` : `Vence en ${d} días (${fmtDateAR(dt)})`,
               nav: 'flota', id: u.id
             });
           }
@@ -1645,7 +1768,7 @@
               severity: d < 0 ? 'danger' : 'warn',
               sort: d,
               title: `Chofer ${c.nombre} — ${label}`,
-              meta: d < 0 ? `Vencido hace ${Math.abs(d)} días (${dt})` : `Vence en ${d} días (${dt})`,
+              meta: d < 0 ? `Vencido hace ${Math.abs(d)} días (${fmtDateAR(dt)})` : `Vence en ${d} días (${fmtDateAR(dt)})`,
               nav: 'choferes', id: c.id
             });
           }
@@ -2413,7 +2536,7 @@
                   return `
                     <tr>
                       <td>
-                        <div class="mono" style="font-weight:600;">${escapeHtml(v.fecha || '—')}</div>
+                        <div class="mono" style="font-weight:600;">${escapeHtml(fmtDateAR(v.fecha))}</div>
                         <div class="mono text-secondary" style="font-size:12px;">Rem: ${escapeHtml(v.remito || 'S/N')}</div>
                       </td>
                       <td>
@@ -2501,7 +2624,7 @@
 
             <div class="field">
               <label>Fecha de salida *</label>
-              <input id="tfFecha" type="date" required value="${escapeHtml(v.fecha)}" />
+              ${renderDateInputAR('tfFecha', v.fecha, true)}
             </div>
             <div class="field">
               <label>Estado del viaje</label>
@@ -2662,6 +2785,8 @@
 
     function saveTripForm(e, existingId) {
       e.preventDefault();
+      const fechaIso = readDateInputISO('tfFecha', true);
+      if (fechaIso === null) return;
       const base = Number(document.getElementById('tfMontoFlete').value) || 0;
       const discIva = document.getElementById('tfDiscriminaIva').checked;
       const ivaMonto = discIva ? Math.round(base * 0.21) : 0;
@@ -2671,7 +2796,7 @@
 
       const record = {
         id: existingId || uid('vj'),
-        fecha: document.getElementById('tfFecha').value,
+        fecha: fechaIso,
         fechaEntrega: prev?.fechaEntrega || (document.getElementById('tfEstado').value === 'Entregado' ? todayISO() : ''),
         clienteId: document.getElementById('tfCliente').value,
         origen: document.getElementById('tfOrigen').value.trim(),
@@ -2800,7 +2925,7 @@
                   const trip = state.viajes.find(v => v.id === g.viajeId);
                   return `
                     <tr>
-                      <td class="mono">${escapeHtml(g.fecha || '—')}</td>
+                      <td class="mono">${escapeHtml(fmtDateAR(g.fecha))}</td>
                       <td>
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                           <span class="badge badge-neutral">${escapeHtml(g.categoria)}</span>
@@ -2855,7 +2980,7 @@
           <div class="form-grid">
             <div class="field">
               <label>Fecha *</label>
-              <input id="efFecha" type="date" required value="${escapeHtml(g.fecha)}" />
+              ${renderDateInputAR('efFecha', g.fecha, true)}
             </div>
             <div class="field">
               <label>Categoría *</label>
@@ -2867,7 +2992,7 @@
               <label>Viaje asociado</label>
               <select id="efViaje" onchange="syncExpenseTruck()">
                 <option value="">Ninguno / Gasto general</option>
-                ${state.viajes.map(v => `<option value="${v.id}" ${v.id === g.viajeId ? 'selected' : ''}>${escapeHtml(v.fecha)} · ${escapeHtml(v.origen)}→${escapeHtml(v.destino)} (${escapeHtml(v.remito || 'S/N')})</option>`).join('')}
+                ${state.viajes.map(v => `<option value="${v.id}" ${v.id === g.viajeId ? 'selected' : ''}>${escapeHtml(fmtDateAR(v.fecha))} · ${escapeHtml(v.origen)}→${escapeHtml(v.destino)} (${escapeHtml(v.remito || 'S/N')})</option>`).join('')}
               </select>
             </div>
             <div class="field">
@@ -2904,6 +3029,8 @@
 
     function saveExpenseForm(e, existingId) {
       e.preventDefault();
+      const fechaIso = readDateInputISO('efFecha', true);
+      if (fechaIso === null) return;
       const prev = existingId ? state.gastos.find(x => x.id === existingId) : null;
       const trip = state.viajes.find(x => x.id === document.getElementById('efViaje').value);
       const record = {
@@ -2911,7 +3038,7 @@
         viajeId: document.getElementById('efViaje').value,
         camionId: document.getElementById('efCamion').value || trip?.camionId || '',
         choferId: prev?.choferId || trip?.choferId || '',
-        fecha: document.getElementById('efFecha').value,
+        fecha: fechaIso,
         categoria: document.getElementById('efCat').value,
         descripcion: document.getElementById('efDesc').value.trim(),
         litros: Number(document.getElementById('efLitros').value) || 0,
@@ -3124,7 +3251,7 @@
                   <tbody>
                     ${unitMaint.length ? unitMaint.map(m => `
                       <tr>
-                        <td class="mono">${escapeHtml(m.fecha)}</td>
+                        <td class="mono">${escapeHtml(fmtDateAR(m.fecha))}</td>
                         <td class="mono">${fmtNum(m.km)} km</td>
                         <td><span class="badge badge-neutral">${escapeHtml(m.tipo)}</span></td>
                         <td><strong>${escapeHtml(m.taller || '—')}</strong><div class="text-muted" style="font-size:12px;">${escapeHtml(m.notas || '')}</div></td>
@@ -3258,10 +3385,10 @@
             <div class="field"><label>Capacidad Máx. Carga (tn)</label><input id="ufCapMax" type="number" class="mono" value="${u.capacidadMaxTn}" /></div>
             <div class="field"><label>Salud Frenos (%)</label><input id="ufFrenos" type="number" min="0" max="100" value="${u.frenosSalud}" /></div>
             <div class="field"><label>Salud Filtros (%)</label><input id="ufFiltros" type="number" min="0" max="100" value="${u.filtrosSalud}" /></div>
-            <div class="field"><label>Vto. RTO / VTV</label><input id="ufRto" type="date" value="${escapeHtml(u.vtoRto)}" /></div>
-            <div class="field"><label>Vto. Seguro</label><input id="ufSeguro" type="date" value="${escapeHtml(u.vtoSeguro)}" /></div>
-            <div class="field"><label>Vto. R.U.T.A.</label><input id="ufRuta" type="date" value="${escapeHtml(u.vtoRuta)}" /></div>
-            <div class="field"><label>Vto. Habilitación / SENASA</label><input id="ufSenasa" type="date" value="${escapeHtml(u.vtoSenasa)}" /></div>
+            <div class="field"><label>Vto. RTO / VTV</label>${renderDateInputAR('ufRto', u.vtoRto)}</div>
+            <div class="field"><label>Vto. Seguro</label>${renderDateInputAR('ufSeguro', u.vtoSeguro)}</div>
+            <div class="field"><label>Vto. R.U.T.A.</label>${renderDateInputAR('ufRuta', u.vtoRuta)}</div>
+            <div class="field"><label>Vto. Habilitación / SENASA</label>${renderDateInputAR('ufSenasa', u.vtoSenasa)}</div>
             <div class="field col-span-2"><label>Notas</label><textarea id="ufNotas">${escapeHtml(u.notas)}</textarea></div>
           </div>
         </form>
@@ -3273,6 +3400,10 @@
 
     function saveUnitForm(e, existingId) {
       e.preventDefault();
+      const vtoRto = readDateInputISO('ufRto'); if (vtoRto === null) return;
+      const vtoSeguro = readDateInputISO('ufSeguro'); if (vtoSeguro === null) return;
+      const vtoRuta = readDateInputISO('ufRuta'); if (vtoRuta === null) return;
+      const vtoSenasa = readDateInputISO('ufSenasa'); if (vtoSenasa === null) return;
       const prev = existingId ? state.flota.find(x => x.id === existingId) : null;
       const record = {
         id: existingId || uid('flu'),
@@ -3291,10 +3422,10 @@
         capacidadMaxTn: Number(document.getElementById('ufCapMax').value) || 30,
         frenosSalud: Number(document.getElementById('ufFrenos').value) || 80,
         filtrosSalud: Number(document.getElementById('ufFiltros').value) || 80,
-        vtoRto: document.getElementById('ufRto').value,
-        vtoSeguro: document.getElementById('ufSeguro').value,
-        vtoRuta: document.getElementById('ufRuta').value,
-        vtoSenasa: document.getElementById('ufSenasa').value,
+        vtoRto,
+        vtoSeguro,
+        vtoRuta,
+        vtoSenasa,
         notas: document.getElementById('ufNotas').value.trim()
       };
       if (prev) Object.assign(prev, record);
@@ -3322,7 +3453,7 @@
       openModal(`Registrar Mantenimiento — ${u?.patente || ''}`, `
         <form id="maintForm" onsubmit="saveMaintForm(event, '${unitId}')">
           <div class="form-grid">
-            <div class="field"><label>Fecha *</label><input id="mfFecha" type="date" required value="${todayISO()}" /></div>
+            <div class="field"><label>Fecha *</label>${renderDateInputAR('mfFecha', todayISO(), true)}</div>
             <div class="field"><label>Kilometraje</label><input id="mfKm" type="number" class="mono" value="${u?.kmActual || 0}" /></div>
             <div class="field"><label>Tipo *</label>
               <select id="mfTipo">
@@ -3347,12 +3478,14 @@
 
     function saveMaintForm(e, unitId) {
       e.preventDefault();
+      const fechaIso = readDateInputISO('mfFecha', true);
+      if (fechaIso === null) return;
       const tipo = document.getElementById('mfTipo').value;
       const km = Number(document.getElementById('mfKm').value) || 0;
       const record = {
         id: uid('mnt'),
         unidadId: unitId,
-        fecha: document.getElementById('mfFecha').value,
+        fecha: fechaIso,
         km,
         tipo,
         taller: document.getElementById('mfTaller').value.trim(),
@@ -3960,7 +4093,7 @@
               ${isAdm
                 ? '<span class="badge badge-neutral">Sin liquidación</span>'
                 : (liq?.estado === 'Pagado'
-                    ? `<span class="badge badge-ok">Pagado (${escapeHtml(liq.fechaPago)})</span>`
+                    ? `<span class="badge badge-ok">Pagado (${escapeHtml(fmtDateAR(liq.fechaPago))})</span>`
                     : `<span class="badge badge-warn">Pendiente</span>`)}
             </td>
             <td class="text-right">
@@ -4018,7 +4151,7 @@
               <tbody>
                 ${movRows.length ? movRows.map(m => `
                   <tr>
-                    <td class="mono">${escapeHtml(m.fecha)}</td>
+                    <td class="mono">${escapeHtml(fmtDateAR(m.fecha))}</td>
                     <td style="font-weight:600;">${escapeHtml(getDriverName(m.choferId))}</td>
                     <td><span class="badge ${m.tipo === 'Viático' ? 'badge-ok' : 'badge-warn'}">${escapeHtml(m.tipo)}</span></td>
                     <td>${escapeHtml(m.descripcion || '—')}</td>
@@ -4052,7 +4185,7 @@
             <td class="text-right mono">${fmtARS(f.tarifaFijaViaje)}</td>
             <td class="text-right mono" style="font-weight:700;">${trips.length}</td>
             <td class="text-right mono" style="font-weight:800;font-size:14px;">${fmtARS(totalPagar)}</td>
-            <td>${liq?.estado === 'Pagado' ? `<span class="badge badge-ok">Pagado (${escapeHtml(liq.fechaPago)})</span>` : `<span class="badge badge-warn">Pendiente</span>`}</td>
+            <td>${liq?.estado === 'Pagado' ? `<span class="badge badge-ok">Pagado (${escapeHtml(fmtDateAR(liq.fechaPago))})</span>` : `<span class="badge badge-warn">Pendiente</span>`}</td>
             <td class="text-right">
               <div style="display:inline-flex;gap:4px;">
                 <button class="btn btn-sm ${liq?.estado === 'Pagado' ? '' : 'btn-ok'}" onclick="toggleMonthlySettlement('fletero','${f.id}','${ym}',${trips.length},${f.tarifaFijaViaje},${totalPagar},0,0,${totalPagar})">
@@ -4143,9 +4276,9 @@
                 ${trucks.map(u => `<option value="${u.id}" ${u.id === c.camionHabitualId ? 'selected' : ''}>${escapeHtml(u.patente)} — ${escapeHtml(u.marca)}</option>`).join('')}
               </select>
             </div>
-            <div class="field"><label>Vto. Licencia</label><input id="dfLic" type="date" value="${escapeHtml(c.vtoLicencia)}" /></div>
-            <div class="field"><label>Vto. LiNTI</label><input id="dfLinti" type="date" value="${escapeHtml(c.vtoLinti)}" /></div>
-            <div class="field"><label>Vto. Psicofísico</label><input id="dfPsico" type="date" value="${escapeHtml(c.vtoPsicofisico)}" /></div>
+            <div class="field"><label>Vto. Licencia</label>${renderDateInputAR('dfLic', c.vtoLicencia)}</div>
+            <div class="field"><label>Vto. LiNTI</label>${renderDateInputAR('dfLinti', c.vtoLinti)}</div>
+            <div class="field"><label>Vto. Psicofísico</label>${renderDateInputAR('dfPsico', c.vtoPsicofisico)}</div>
             <div class="field"><label>Notas</label><input id="dfNotas" value="${escapeHtml(c.notas)}" /></div>
             <div class="field col-span-2">
               <label class="checkbox-row">
@@ -4175,6 +4308,9 @@
 
     function saveDriverForm(e, existingId) {
       e.preventDefault();
+      const vtoLicencia = readDateInputISO('dfLic'); if (vtoLicencia === null) return;
+      const vtoLinti = readDateInputISO('dfLinti'); if (vtoLinti === null) return;
+      const vtoPsicofisico = readDateInputISO('dfPsico'); if (vtoPsicofisico === null) return;
       const prev = existingId ? state.choferes.find(x => x.id === existingId) : null;
       const isAdm = document.getElementById('dfEsAdmin').checked;
       const record = {
@@ -4186,9 +4322,9 @@
         esAdmin: isAdm,
         tarifaFijaViaje: isAdm ? 0 : (Number(document.getElementById('dfTarifa').value) || 0),
         camionHabitualId: document.getElementById('dfCamion').value,
-        vtoLicencia: document.getElementById('dfLic').value,
-        vtoLinti: document.getElementById('dfLinti').value,
-        vtoPsicofisico: document.getElementById('dfPsico').value,
+        vtoLicencia,
+        vtoLinti,
+        vtoPsicofisico,
         activo: true,
         notas: document.getElementById('dfNotas').value.trim()
       };
@@ -4230,7 +4366,7 @@
                 <option value="Viático">Viático (se suma)</option>
               </select>
             </div>
-            <div class="field"><label>Fecha *</label><input id="afFecha" type="date" required value="${todayISO()}" /></div>
+            <div class="field"><label>Fecha *</label>${renderDateInputAR('afFecha', todayISO(), true)}</div>
             <div class="field"><label>Monto (ARS) *</label><input id="afMonto" type="number" min="1" required class="mono" /></div>
             <div class="field col-span-2"><label>Detalle</label><input id="afDesc" placeholder="Ej: Adelanto efectivo antes de salida" /></div>
           </div>
@@ -4243,7 +4379,8 @@
 
     function saveAdvanceForm(e) {
       e.preventDefault();
-      const fecha = document.getElementById('afFecha').value;
+      const fecha = readDateInputISO('afFecha', true);
+      if (fecha === null) return;
       const record = {
         id: uid('adl'),
         choferId: document.getElementById('afChofer').value,
@@ -4410,7 +4547,7 @@
             <div class="mono text-ok" style="font-size:20px;font-weight:700;margin-top:6px;">${fmtARS(total)}</div>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Fecha de cobro</label><input id="cfFecha" type="date" required value="${todayISO()}" /></div>
+            <div class="field"><label>Fecha de cobro</label>${renderDateInputAR('cfFecha', todayISO(), true)}</div>
             <div class="field"><label>Medio de pago</label>
               <select id="cfMedio">${PAYMENT_METHODS.map(m => `<option>${m}</option>`).join('')}</select>
             </div>
@@ -4425,7 +4562,8 @@
 
     function confirmCollectClientMonth(e, clienteId, ym) {
       e.preventDefault();
-      const fechaCobro = document.getElementById('cfFecha').value;
+      const fechaCobro = readDateInputISO('cfFecha', true);
+      if (fechaCobro === null) return;
       const medioPago = document.getElementById('cfMedio').value;
       const notas = document.getElementById('cfNotas').value.trim();
 
@@ -4746,7 +4884,7 @@
         ${activeTrips.length ? activeTrips.map(v => `
           <div class="panel driver-trip-card">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span class="mono text-secondary" style="font-size:12px;">${escapeHtml(v.fecha)} · Rem: ${escapeHtml(v.remito || 'Sin n°')}</span>
+              <span class="mono text-secondary" style="font-size:12px;">${escapeHtml(fmtDateAR(v.fecha))} · Rem: ${escapeHtml(v.remito || 'Sin n°')}</span>
               ${statusBadge(v.estado)}
             </div>
             <div class="driver-route">${escapeHtml(v.origen)} <span style="color:var(--accent);">→</span> ${escapeHtml(v.destino)}</div>
@@ -4778,7 +4916,7 @@
                 <div class="panel" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
                   <div>
                     <div style="font-weight:700;font-size:13.5px;">${escapeHtml(v.origen)} → ${escapeHtml(v.destino)}</div>
-                    <div class="text-muted mono" style="font-size:11.5px;">${escapeHtml(v.fecha)} · Rem: ${escapeHtml(v.remito || 'S/N')}</div>
+                    <div class="text-muted mono" style="font-size:11.5px;">${escapeHtml(fmtDateAR(v.fecha))} · Rem: ${escapeHtml(v.remito || 'S/N')}</div>
                   </div>
                   <span class="badge badge-ok">Entregado</span>
                 </div>
