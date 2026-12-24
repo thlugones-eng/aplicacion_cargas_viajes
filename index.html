@@ -1324,8 +1324,8 @@
           }
         ],
         choferes: [
-          { id: 'chf_1', nombre: 'Hector Lugones', dniCuil: '', telefono: '', pin: '4648', esAdmin: true, tarifaFijaViaje: 95000, vtoLicencia: addDaysISO(180), vtoLinti: addDaysISO(14), vtoPsicofisico: addDaysISO(92), camionHabitualId: 'flu_1', activo: true, notas: 'Administrador y Chofer' },
-          { id: 'chf_2', nombre: 'Mauro Arias', dniCuil: '', telefono: '', pin: '4648', esAdmin: true, tarifaFijaViaje: 95000, vtoLicencia: addDaysISO(240), vtoLinti: addDaysISO(130), vtoPsicofisico: addDaysISO(110), camionHabitualId: 'flu_2', activo: true, notas: 'Administrador y Chofer' },
+          { id: 'chf_1', nombre: 'Hector Lugones', dniCuil: '', telefono: '', pin: '4648', esAdmin: true, tarifaFijaViaje: 0, vtoLicencia: addDaysISO(180), vtoLinti: addDaysISO(14), vtoPsicofisico: addDaysISO(92), camionHabitualId: 'flu_1', activo: true, notas: 'Administrador y Chofer (cobra flete neto menos gastos)' },
+          { id: 'chf_2', nombre: 'Mauro Arias', dniCuil: '', telefono: '', pin: '4648', esAdmin: true, tarifaFijaViaje: 0, vtoLicencia: addDaysISO(240), vtoLinti: addDaysISO(130), vtoPsicofisico: addDaysISO(110), camionHabitualId: 'flu_2', activo: true, notas: 'Administrador y Chofer (cobra flete neto menos gastos)' },
           { id: 'chf_3', nombre: 'Manuel Escobar', dniCuil: '', telefono: '', pin: '3333', esAdmin: false, tarifaFijaViaje: 90000, vtoLicencia: addDaysISO(90), vtoLinti: addDaysISO(45), vtoPsicofisico: addDaysISO(-2), camionHabitualId: 'flu_3', activo: true, notas: 'Chofer' }
         ],
         fleteros: [
@@ -1340,7 +1340,7 @@
             modalidad: 'propia', camionId: 'flu_1', semiId: 'flu_4', choferId: 'chf_1',
             fleteroId: '', patenteExterna: '', choferExterno: '',
             montoFlete: 680000, discriminaIva: true, ivaMonto: 142800, totalCliente: 822800,
-            tarifaChofer: 95000, tarifaFletero: 0, estado: 'Cobrado',
+            tarifaChofer: 0, tarifaFletero: 0, estado: 'Cobrado',
             remitoFotoUrl: createDemoReceiptSvg('REMITO FIRMADO #0004-00018210', ['Cliente: Molinos Río Paraná S.A.', 'Origen: Rosario -> Destino: Zárate', 'Recibido conforme: Depósito Dársena 3', 'Fecha entrega: ' + mNow + '-04']),
             remitoFotoNombre: 'remito_18210.svg', observaciones: 'Prioridad mañana', obsEntrega: 'Descarga completa sin faltantes', updatedAt: new Date().toISOString()
           },
@@ -1351,7 +1351,7 @@
             modalidad: 'propia', camionId: 'flu_2', semiId: '', choferId: 'chf_2',
             fleteroId: '', patenteExterna: '', choferExterno: '',
             montoFlete: 840000, discriminaIva: true, ivaMonto: 176400, totalCliente: 1016400,
-            tarifaChofer: 95000, tarifaFletero: 0, estado: 'Entregado',
+            tarifaChofer: 0, tarifaFletero: 0, estado: 'Entregado',
             remitoFotoUrl: createDemoReceiptSvg('REMITO FIRMADO #0002-00094122', ['Cliente: Aceros del Litoral S.R.L.', 'Origen: San Nicolás -> Avellaneda', 'Bobinas 27 tn - Conforme planta']),
             remitoFotoNombre: 'remito_94122.svg', observaciones: 'Llevar cunas metálicas', obsEntrega: 'Entregado 14:30 hs', updatedAt: new Date().toISOString()
           },
@@ -1362,7 +1362,7 @@
             modalidad: 'propia', camionId: 'flu_2', semiId: 'flu_4', choferId: 'chf_2',
             fleteroId: '', patenteExterna: '', choferExterno: '',
             montoFlete: 1220000, discriminaIva: true, ivaMonto: 256200, totalCliente: 1476200,
-            tarifaChofer: 95000, tarifaFletero: 0, estado: 'Entregado',
+            tarifaChofer: 0, tarifaFletero: 0, estado: 'Entregado',
             remitoFotoUrl: '', remitoFotoNombre: '', observaciones: 'Controlar precinto en destino', obsEntrega: 'Remito entregado en portería', updatedAt: new Date().toISOString()
           },
           {
@@ -1392,7 +1392,7 @@
             modalidad: 'propia', camionId: 'flu_1', semiId: 'flu_4', choferId: 'chf_1',
             fleteroId: '', patenteExterna: '', choferExterno: '',
             montoFlete: 760000, discriminaIva: true, ivaMonto: 159600, totalCliente: 919600,
-            tarifaChofer: 95000, tarifaFletero: 0, estado: 'En viaje',
+            tarifaChofer: 0, tarifaFletero: 0, estado: 'En viaje',
             remitoFotoUrl: '', remitoFotoNombre: '', observaciones: 'Llamar a recepción 1 hora antes de llegar', obsEntrega: '', updatedAt: new Date().toISOString()
           },
           {
@@ -1402,7 +1402,7 @@
             modalidad: 'propia', camionId: 'flu_1', semiId: 'flu_4', choferId: 'chf_1',
             fleteroId: '', patenteExterna: '', choferExterno: '',
             montoFlete: 980000, discriminaIva: false, ivaMonto: 0, totalCliente: 980000,
-            tarifaChofer: 95000, tarifaFletero: 0, estado: 'Pendiente',
+            tarifaChofer: 0, tarifaFletero: 0, estado: 'Pendiente',
             remitoFotoUrl: '', remitoFotoNombre: '', observaciones: 'Cargar a las 07:00 hs en planta norte', obsEntrega: '', updatedAt: new Date().toISOString()
           },
           {
@@ -1422,7 +1422,7 @@
             modalidad: 'propia', camionId: 'flu_1', semiId: 'flu_4', choferId: 'chf_1',
             fleteroId: '', patenteExterna: '', choferExterno: '',
             montoFlete: 1150000, discriminaIva: true, ivaMonto: 241500, totalCliente: 1391500,
-            tarifaChofer: 95000, tarifaFletero: 0, estado: 'Cobrado',
+            tarifaChofer: 0, tarifaFletero: 0, estado: 'Cobrado',
             remitoFotoUrl: '', remitoFotoNombre: '', observaciones: 'Mes anterior liquidado', obsEntrega: 'Entregado OK', updatedAt: new Date().toISOString()
           },
           {
@@ -1432,7 +1432,7 @@
             modalidad: 'propia', camionId: 'flu_2', semiId: '', choferId: 'chf_2',
             fleteroId: '', patenteExterna: '', choferExterno: '',
             montoFlete: 890000, discriminaIva: true, ivaMonto: 186900, totalCliente: 1076900,
-            tarifaChofer: 95000, tarifaFletero: 0, estado: 'Cobrado',
+            tarifaChofer: 0, tarifaFletero: 0, estado: 'Cobrado',
             remitoFotoUrl: '', remitoFotoNombre: '', observaciones: '', obsEntrega: 'Entregado OK', updatedAt: new Date().toISOString()
           }
         ],
@@ -1459,20 +1459,37 @@
           { id: 'mnt_4', unidadId: 'flu_4', fecha: `${mPrev}-25`, km: 170000, tipo: 'Cubiertas / Rotación', taller: 'Neumáticos Litoral', costo: 145000, notas: 'Rotación y balanceo 3 ejes' }
         ],
         adelantos: [
-          { id: 'adl_1', choferId: 'chf_1', fecha: `${mNow}-05`, mes: mNow, tipo: 'Adelanto', monto: 50000, descripcion: 'Adelanto efectivo salida a Zárate' },
-          { id: 'adl_2', choferId: 'chf_2', fecha: `${mNow}-09`, mes: mNow, tipo: 'Viático', monto: 35000, descripcion: 'Viático adicional viaje largo Mendoza' }
+          { id: 'adl_1', choferId: 'chf_3', fecha: `${mNow}-05`, mes: mNow, tipo: 'Adelanto', monto: 30000, descripcion: 'Adelanto efectivo salida a Escobar' }
         ],
         liquidaciones: [],
         cierresClientes: []
       };
     }
 
+    function normalizeAdminDriverTariffs(db) {
+      const adminDriverIds = new Set();
+      (db.choferes || []).forEach(c => {
+        if (c.esAdmin) {
+          c.tarifaFijaViaje = 0;
+          adminDriverIds.add(c.id);
+        }
+      });
+      (db.viajes || []).forEach(v => {
+        if (v.modalidad !== 'fletero' && adminDriverIds.has(v.choferId)) {
+          v.tarifaChofer = 0;
+        }
+      });
+      return db;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          return Object.assign(createEmptyState(), parsed);
+          const parsed = Object.assign(createEmptyState(), JSON.parse(raw));
+          normalizeAdminDriverTariffs(parsed);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          return parsed;
         }
       } catch (e) {}
       const demo = createDemoState();
@@ -1800,6 +1817,7 @@
         });
         saveSettings();
       }
+      normalizeAdminDriverTariffs(state);
       saveState();
     }
 
@@ -2433,20 +2451,28 @@
       `;
     }
 
+    function isAdminDriver(choferId) {
+      if (!choferId) return false;
+      const chf = state.choferes.find(c => c.id === choferId);
+      return Boolean(chf && chf.esAdmin);
+    }
+
     function openTripModal(tripId = null) {
       const existing = tripId ? state.viajes.find(v => v.id === tripId) : null;
+      const defaultDriver = state.choferes[0];
       const v = existing || {
         id: '', fecha: todayISO(), fechaEntrega: '', clienteId: state.clientes[0]?.id || '',
         origen: '', destino: '', remito: '', mercaderia: '', pesoTn: 25, kmEstimados: 300,
-        modalidad: 'propia', camionId: state.flota.find(u => u.tipo !== 'Semirremolque')?.id || '',
-        semiId: '', choferId: state.choferes[0]?.id || '', fleteroId: state.fleteros[0]?.id || '',
+        modalidad: 'propia', camionId: defaultDriver?.camionHabitualId || state.flota.find(u => u.tipo !== 'Semirremolque')?.id || '',
+        semiId: '', choferId: defaultDriver?.id || '', fleteroId: state.fleteros[0]?.id || '',
         patenteExterna: '', choferExterno: '',
         montoFlete: state.clientes[0]?.tarifaRef || 0, discriminaIva: true,
-        tarifaChofer: state.choferes[0]?.tarifaFijaViaje || settings.defaultDriverRate,
+        tarifaChofer: defaultDriver?.esAdmin ? 0 : (defaultDriver?.tarifaFijaViaje || settings.defaultDriverRate),
         tarifaFletero: state.fleteros[0]?.tarifaFijaViaje || 0,
         estado: 'Pendiente', remitoFotoUrl: '', remitoFotoNombre: '', observaciones: '', obsEntrega: ''
       };
 
+      const hideDriverTariff = isAdminDriver(v.choferId);
       const trucks = state.flota.filter(u => u.tipo !== 'Semirremolque');
       const semis = state.flota.filter(u => u.tipo === 'Semirremolque');
 
@@ -2509,16 +2535,16 @@
             </div>
 
             <div id="tfPropiaFields" class="col-span-2 form-grid ${v.modalidad === 'fletero' ? 'hidden' : ''}">
-              <div class="field">
+              <div id="tfChoferWrap" class="field ${hideDriverTariff ? 'col-span-2' : ''}">
                 <label>Chofer</label>
                 <select id="tfChofer" onchange="autoFillDriverDefaults()">
                   <option value="">Sin asignar</option>
-                  ${state.choferes.map(c => `<option value="${c.id}" ${c.id === v.choferId ? 'selected' : ''}>${escapeHtml(c.nombre)}</option>`).join('')}
+                  ${state.choferes.map(c => `<option value="${c.id}" ${c.id === v.choferId ? 'selected' : ''}>${escapeHtml(c.nombre)}${c.esAdmin ? ' (Admin / Chofer)' : ''}</option>`).join('')}
                 </select>
               </div>
-              <div class="field">
+              <div id="tfTarifaChoferWrap" class="field ${hideDriverTariff ? 'hidden' : ''}">
                 <label>Tarifa fija Chofer (ARS)</label>
-                <input id="tfTarifaChofer" type="number" min="0" class="mono" value="${v.tarifaChofer || 0}" />
+                <input id="tfTarifaChofer" type="number" min="0" class="mono" value="${hideDriverTariff ? 0 : (v.tarifaChofer || 0)}" />
               </div>
               <div class="field">
                 <label>Camión</label>
@@ -2601,9 +2627,18 @@
 
     function autoFillDriverDefaults() {
       const chf = state.choferes.find(c => c.id === document.getElementById('tfChofer').value);
-      if (chf) {
-        document.getElementById('tfTarifaChofer').value = chf.tarifaFijaViaje || settings.defaultDriverRate;
-        if (chf.camionHabitualId) document.getElementById('tfCamion').value = chf.camionHabitualId;
+      const isAdm = Boolean(chf && chf.esAdmin);
+      const tarifaWrap = document.getElementById('tfTarifaChoferWrap');
+      const choferWrap = document.getElementById('tfChoferWrap');
+      const tarifaInput = document.getElementById('tfTarifaChofer');
+
+      if (tarifaWrap) tarifaWrap.classList.toggle('hidden', isAdm);
+      if (choferWrap) choferWrap.classList.toggle('col-span-2', isAdm);
+      if (tarifaInput) {
+        tarifaInput.value = isAdm ? 0 : (chf ? (chf.tarifaFijaViaje || settings.defaultDriverRate) : 0);
+      }
+      if (chf && chf.camionHabitualId) {
+        document.getElementById('tfCamion').value = chf.camionHabitualId;
       }
     }
 
@@ -2631,6 +2666,7 @@
       const discIva = document.getElementById('tfDiscriminaIva').checked;
       const ivaMonto = discIva ? Math.round(base * 0.21) : 0;
       const mod = document.getElementById('tfModalidad').value;
+      const choferId = mod === 'propia' ? document.getElementById('tfChofer').value : '';
       const prev = existingId ? state.viajes.find(x => x.id === existingId) : null;
 
       const record = {
@@ -2647,7 +2683,7 @@
         modalidad: mod,
         camionId: mod === 'propia' ? document.getElementById('tfCamion').value : '',
         semiId: mod === 'propia' ? document.getElementById('tfSemi').value : '',
-        choferId: mod === 'propia' ? document.getElementById('tfChofer').value : '',
+        choferId,
         fleteroId: mod === 'fletero' ? document.getElementById('tfFletero').value : '',
         patenteExterna: mod === 'fletero' ? document.getElementById('tfPatenteExt').value.trim() : '',
         choferExterno: mod === 'fletero' ? document.getElementById('tfChoferExt').value.trim() : '',
@@ -2655,7 +2691,7 @@
         discriminaIva: discIva,
         ivaMonto,
         totalCliente: base + ivaMonto,
-        tarifaChofer: mod === 'propia' ? (Number(document.getElementById('tfTarifaChofer').value) || 0) : 0,
+        tarifaChofer: mod === 'propia' ? (isAdminDriver(choferId) ? 0 : (Number(document.getElementById('tfTarifaChofer').value) || 0)) : 0,
         tarifaFletero: mod === 'fletero' ? (Number(document.getElementById('tfTarifaFletero').value) || 0) : 0,
         estado: document.getElementById('tfEstado').value,
         remitoFotoUrl: prev?.remitoFotoUrl || '',
@@ -3885,10 +3921,13 @@
           v.modalidad !== 'fletero' && v.choferId === c.id &&
           getTripMonth(v) === ym && (v.estado === 'Entregado' || v.estado === 'Cobrado')
         );
-        const subtotalViajes = trips.reduce((s, v) => s + (Number(v.tarifaChofer) || Number(c.tarifaFijaViaje) || 0), 0);
+        const isAdm = Boolean(c.esAdmin);
+        const subtotalViajes = isAdm
+          ? trips.reduce((s, v) => s + ((Number(v.montoFlete) || 0) - getTripExpensesTotal(v.id)), 0)
+          : trips.reduce((s, v) => s + (Number(v.tarifaChofer) || Number(c.tarifaFijaViaje) || 0), 0);
         const movs = state.adelantos.filter(a => a.choferId === c.id && a.mes === ym);
-        const viaticos = movs.filter(a => a.tipo === 'Viático').reduce((s, a) => s + (Number(a.monto) || 0), 0);
-        const adelantos = movs.filter(a => a.tipo === 'Adelanto').reduce((s, a) => s + (Number(a.monto) || 0), 0);
+        const viaticos = isAdm ? 0 : movs.filter(a => a.tipo === 'Viático').reduce((s, a) => s + (Number(a.monto) || 0), 0);
+        const adelantos = isAdm ? 0 : movs.filter(a => a.tipo === 'Adelanto').reduce((s, a) => s + (Number(a.monto) || 0), 0);
         const totalNeto = subtotalViajes + viaticos - adelantos;
         const liq = getMonthlySettlement('chofer', c.id, ym);
 
@@ -3897,7 +3936,7 @@
             <td>
               <div style="font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span>${escapeHtml(c.nombre)}</span>
-                ${c.esAdmin ? '<span class="badge badge-danger">Admin</span>' : ''}
+                ${isAdm ? '<span class="badge badge-danger">Admin / Chofer</span>' : '<span class="badge badge-info">Chofer</span>'}
               </div>
               <div class="text-muted mono" style="font-size:11.5px;">CUIL ${escapeHtml(c.dniCuil || '—')} · PIN ${escapeHtml(c.pin)}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
@@ -3906,24 +3945,31 @@
                 ${docBadge(c.vtoPsicofisico, 'Psicof')}
               </div>
             </td>
-            <td class="text-right mono">${fmtARS(c.tarifaFijaViaje)}</td>
+            <td class="text-right mono">${isAdm ? '<span class="badge badge-neutral">Flete − Gastos</span>' : fmtARS(c.tarifaFijaViaje)}</td>
             <td class="text-right mono" style="font-weight:700;">${trips.length}</td>
             <td class="text-right mono">${fmtARS(subtotalViajes)}</td>
             <td class="text-right mono">
-              <div class="text-ok">+ ${fmtARS(viaticos)}</div>
-              <div class="text-danger">- ${fmtARS(adelantos)}</div>
+              ${isAdm
+                ? '<span class="text-muted">—</span>'
+                : `<div class="text-ok">+ ${fmtARS(viaticos)}</div><div class="text-danger">- ${fmtARS(adelantos)}</div>`}
             </td>
-            <td class="text-right mono" style="font-weight:800;font-size:14px;">${fmtARS(totalNeto)}</td>
+            <td class="text-right mono" style="font-weight:800;font-size:14px;">
+              ${isAdm ? `<span class="text-info" title="Ingreso neto de viajes propios (Flete − Gastos)">${fmtARS(subtotalViajes)}</span>` : fmtARS(totalNeto)}
+            </td>
             <td>
-              ${liq?.estado === 'Pagado'
-                ? `<span class="badge badge-ok">Pagado (${escapeHtml(liq.fechaPago)})</span>`
-                : `<span class="badge badge-warn">Pendiente</span>`}
+              ${isAdm
+                ? '<span class="badge badge-neutral">Sin liquidación</span>'
+                : (liq?.estado === 'Pagado'
+                    ? `<span class="badge badge-ok">Pagado (${escapeHtml(liq.fechaPago)})</span>`
+                    : `<span class="badge badge-warn">Pendiente</span>`)}
             </td>
             <td class="text-right">
               <div style="display:inline-flex;gap:4px;">
-                <button class="btn btn-sm ${liq?.estado === 'Pagado' ? '' : 'btn-ok'}" onclick="toggleMonthlySettlement('chofer','${c.id}','${ym}',${trips.length},${c.tarifaFijaViaje},${subtotalViajes},${viaticos},${adelantos},${totalNeto})">
-                  ${liq?.estado === 'Pagado' ? 'Reabrir' : 'Pagar mes'}
-                </button>
+                ${isAdm ? '' : `
+                  <button class="btn btn-sm ${liq?.estado === 'Pagado' ? '' : 'btn-ok'}" onclick="toggleMonthlySettlement('chofer','${c.id}','${ym}',${trips.length},${c.tarifaFijaViaje},${subtotalViajes},${viaticos},${adelantos},${totalNeto})">
+                    ${liq?.estado === 'Pagado' ? 'Reabrir' : 'Pagar mes'}
+                  </button>
+                `}
                 <button class="btn btn-sm" onclick="openDriverModal('${c.id}')">Editar</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteDriver('${c.id}')">✕</button>
               </div>
@@ -3938,7 +3984,7 @@
         <div class="panel">
           <div class="panel-header">
             <h3 class="panel-title">Liquidación Mensual de Choferes (${ym})</h3>
-            <span class="text-muted" style="font-size:12px;">Cálculo: Tarifa fija × viajes Entregados/Cobrados del mes + Viáticos − Adelantos</span>
+            <span class="text-muted" style="font-size:12px;">Solo choferes empleados cobran tarifa fija × viajes · Admin/Chofer cobran flete neto − gastos</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -4087,7 +4133,10 @@
             <div class="field"><label>DNI / CUIL</label><input id="dfDni" class="mono" value="${escapeHtml(c.dniCuil)}" /></div>
             <div class="field"><label>Teléfono</label><input id="dfTel" value="${escapeHtml(c.telefono)}" /></div>
             <div class="field"><label>PIN de acceso (celular) *</label><input id="dfPin" required class="mono" value="${escapeHtml(c.pin)}" /></div>
-            <div class="field"><label>Tarifa fija por viaje (ARS) *</label><input id="dfTarifa" type="number" min="0" required class="mono" value="${c.tarifaFijaViaje}" /></div>
+            <div id="dfTarifaWrap" class="field ${c.esAdmin ? 'hidden' : ''}">
+              <label>Tarifa fija por viaje (ARS) *</label>
+              <input id="dfTarifa" type="number" min="0" ${c.esAdmin ? '' : 'required'} class="mono" value="${c.esAdmin ? 0 : c.tarifaFijaViaje}" />
+            </div>
             <div class="field"><label>Camión habitual</label>
               <select id="dfCamion">
                 <option value="">Ninguno</option>
@@ -4100,8 +4149,8 @@
             <div class="field"><label>Notas</label><input id="dfNotas" value="${escapeHtml(c.notas)}" /></div>
             <div class="field col-span-2">
               <label class="checkbox-row">
-                <input id="dfEsAdmin" type="checkbox" ${c.esAdmin ? 'checked' : ''} />
-                <span>También es Administrador (aparece en el ingreso de Administración)</span>
+                <input id="dfEsAdmin" type="checkbox" ${c.esAdmin ? 'checked' : ''} onchange="toggleDriverTarifaField()" />
+                <span>También es Administrador (sin tarifa fija: cobra flete neto menos gastos)</span>
               </label>
             </div>
           </div>
@@ -4112,17 +4161,30 @@
       `);
     }
 
+    function toggleDriverTarifaField() {
+      const isAdm = document.getElementById('dfEsAdmin')?.checked;
+      const wrap = document.getElementById('dfTarifaWrap');
+      const inp = document.getElementById('dfTarifa');
+      if (wrap) wrap.classList.toggle('hidden', isAdm);
+      if (inp) {
+        inp.required = !isAdm;
+        if (isAdm) inp.value = 0;
+        else if (!Number(inp.value)) inp.value = settings.defaultDriverRate;
+      }
+    }
+
     function saveDriverForm(e, existingId) {
       e.preventDefault();
       const prev = existingId ? state.choferes.find(x => x.id === existingId) : null;
+      const isAdm = document.getElementById('dfEsAdmin').checked;
       const record = {
         id: existingId || uid('chf'),
         nombre: document.getElementById('dfNombre').value.trim(),
         dniCuil: document.getElementById('dfDni').value.trim(),
         telefono: document.getElementById('dfTel').value.trim(),
         pin: document.getElementById('dfPin').value.trim(),
-        esAdmin: document.getElementById('dfEsAdmin').checked,
-        tarifaFijaViaje: Number(document.getElementById('dfTarifa').value) || 0,
+        esAdmin: isAdm,
+        tarifaFijaViaje: isAdm ? 0 : (Number(document.getElementById('dfTarifa').value) || 0),
         camionHabitualId: document.getElementById('dfCamion').value,
         vtoLicencia: document.getElementById('dfLic').value,
         vtoLinti: document.getElementById('dfLinti').value,
@@ -4132,6 +4194,7 @@
       };
       if (prev) Object.assign(prev, record);
       else state.choferes.push(record);
+      normalizeAdminDriverTariffs(state);
       saveState();
       enqueueOp({ type: 'upsert', sheet: 'Choferes', record });
       closeModal();
@@ -4148,12 +4211,17 @@
     }
 
     function openAdvanceModal() {
+      const payableDrivers = state.choferes.filter(c => !c.esAdmin && c.activo !== false);
+      if (!payableDrivers.length) {
+        toast('No hay choferes empleados con liquidación activa.', 'info');
+        return;
+      }
       openModal('Registrar Adelanto o Viático de Chofer', `
         <form id="advForm" onsubmit="saveAdvanceForm(event)">
           <div class="form-grid">
             <div class="field"><label>Chofer *</label>
               <select id="afChofer" required>
-                ${state.choferes.map(c => `<option value="${c.id}">${escapeHtml(c.nombre)}</option>`).join('')}
+                ${payableDrivers.map(c => `<option value="${c.id}">${escapeHtml(c.nombre)}</option>`).join('')}
               </select>
             </div>
             <div class="field"><label>Tipo *</label>
