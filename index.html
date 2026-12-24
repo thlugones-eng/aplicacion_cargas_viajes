@@ -833,6 +833,138 @@
       cursor: pointer;
     }
 
+    /* ================= MAPA DE EJES Y RUEDAS (GOMERÍA PRO) ================= */
+    .axle-studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(270px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .chassis-diagram {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+    .chassis-front-tag {
+      align-self: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      padding: 2px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(37, 99, 235, 0.1);
+    }
+    .axle-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .axle-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      padding: 0 4px;
+    }
+    .axle-track {
+      display: grid;
+      grid-template-columns: 1fr 48px 1fr;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .axle-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #334155 0%, #64748b 50%, #334155 100%);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .axle-side {
+      display: flex;
+      gap: 6px;
+    }
+    .axle-side.left { justify-content: flex-end; }
+    .axle-side.right { justify-content: flex-start; }
+
+    .wheel-btn {
+      min-width: 78px;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 2px solid var(--border-medium);
+      background: #121b2e;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+    .wheel-btn:hover { transform: translateY(-2px); background: #192742; }
+    .wheel-btn.wear-ok { border-color: rgba(16, 185, 129, 0.72); }
+    .wheel-btn.wear-warn { border-color: rgba(245, 158, 11, 0.85); }
+    .wheel-btn.wear-danger { border-color: rgba(239, 68, 68, 0.92); background: #26131a; }
+    .wheel-btn.selected {
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45);
+      transform: translateY(-2px);
+    }
+    .wheel-pos { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--text-secondary); }
+    .wheel-pct { font-family: var(--font-mono); font-size: 13px; font-weight: 800; line-height: 1.1; }
+    .wheel-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wheel-life-tag {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #0b111e;
+      border: 1px solid var(--border-medium);
+      color: #cbd5e1;
+    }
+
+    .wheel-inspector {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .wheel-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .wheel-kv {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+    .wheel-kv-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .wheel-kv-val { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+
+    @media (max-width: 1120px) {
+      .axle-studio-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wheel-btn { min-width: 64px; padding: 6px 4px; }
+      .axle-track { grid-template-columns: 1fr 22px 1fr; gap: 4px; }
+    }
+
     /* ================= ALERTS LIST ================= */
     .alert-list { display: flex; flex-direction: column; gap: 8px; }
     .alert-row {
@@ -1197,6 +1329,7 @@
       tripsModalidad: 'Todos',
       tripsMonth: getCurrentMonth(),
       fleetSelectedId: null,
+      fleetSelectedWheelPos: null,
       fleet3DMode: 'tire', // 'tire' | 'oil' | 'truck'
       fleetAutoRotate: true,
       choferesTab: 'choferes', // 'choferes' | 'fleteros'
@@ -1513,6 +1646,7 @@
           v.tarifaChofer = 0;
         }
       });
+      (db.flota || []).forEach(u => ensureUnitAxleMap(u));
       return db;
     }
 
@@ -1689,7 +1823,203 @@
       return String(trip.fecha || '').slice(0, 7);
     }
 
+    const AXLE_PRESETS = {
+      tractor_4x2: {
+        label: 'Tractor 4x2 (2 ejes · 6 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Direccional', tipo: 'direccional', dual: false, vidaDefault: 90000, mmInit: 16, mult: 1.0 },
+          { num: 2, nombre: 'Eje 2 · Tracción', tipo: 'traccion', dual: true, vidaDefault: 75000, mmInit: 19, mult: 1.12 }
+        ]
+      },
+      tractor_6x2: {
+        label: 'Tractor 6x2 / 6x4 (3 ejes · 10 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Direccional', tipo: 'direccional', dual: false, vidaDefault: 90000, mmInit: 16, mult: 1.0 },
+          { num: 2, nombre: 'Eje 2 · Tracción', tipo: 'traccion', dual: true, vidaDefault: 75000, mmInit: 19, mult: 1.12 },
+          { num: 3, nombre: 'Eje 3 · Apoyo / Balancín', tipo: 'apoyo', dual: true, vidaDefault: 95000, mmInit: 17, mult: 0.92 }
+        ]
+      },
+      chasis_2: {
+        label: 'Chasis 2 ejes (6 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Direccional', tipo: 'direccional', dual: false, vidaDefault: 90000, mmInit: 16, mult: 1.0 },
+          { num: 2, nombre: 'Eje 2 · Tracción', tipo: 'traccion', dual: true, vidaDefault: 78000, mmInit: 18, mult: 1.1 }
+        ]
+      },
+      chasis_3: {
+        label: 'Chasis 3 ejes (10 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Direccional', tipo: 'direccional', dual: false, vidaDefault: 90000, mmInit: 16, mult: 1.0 },
+          { num: 2, nombre: 'Eje 2 · Tracción', tipo: 'traccion', dual: true, vidaDefault: 78000, mmInit: 18, mult: 1.12 },
+          { num: 3, nombre: 'Eje 3 · Apoyo', tipo: 'apoyo', dual: true, vidaDefault: 95000, mmInit: 17, mult: 0.92 }
+        ]
+      },
+      semi_2: {
+        label: 'Semirremolque 2 ejes (8 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Semi Delantero', tipo: 'arrastre', dual: true, vidaDefault: 105000, mmInit: 16, mult: 0.96 },
+          { num: 2, nombre: 'Eje 2 · Semi Trasero', tipo: 'arrastre', dual: true, vidaDefault: 95000, mmInit: 16, mult: 1.06 }
+        ]
+      },
+      semi_3: {
+        label: 'Semirremolque 3 ejes Trídem (12 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Semi Delantero', tipo: 'arrastre', dual: true, vidaDefault: 105000, mmInit: 16, mult: 0.98 },
+          { num: 2, nombre: 'Eje 2 · Semi Central', tipo: 'arrastre', dual: true, vidaDefault: 115000, mmInit: 16, mult: 0.88 },
+          { num: 3, nombre: 'Eje 3 · Semi Trasero (arrastre)', tipo: 'arrastre', dual: true, vidaDefault: 88000, mmInit: 16, mult: 1.1 }
+        ]
+      },
+      acoplado_3: {
+        label: 'Acoplado 3 ejes (12 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Acoplado Delantero', tipo: 'arrastre', dual: true, vidaDefault: 100000, mmInit: 16, mult: 1.0 },
+          { num: 2, nombre: 'Eje 2 · Acoplado Medio', tipo: 'arrastre', dual: true, vidaDefault: 108000, mmInit: 16, mult: 0.92 },
+          { num: 3, nombre: 'Eje 3 · Acoplado Trasero', tipo: 'arrastre', dual: true, vidaDefault: 90000, mmInit: 16, mult: 1.08 }
+        ]
+      },
+      acoplado_4: {
+        label: 'Acoplado 4 ejes (16 cubiertas)',
+        axles: [
+          { num: 1, nombre: 'Eje 1 · Delantero', tipo: 'arrastre', dual: true, vidaDefault: 100000, mmInit: 16, mult: 1.0 },
+          { num: 2, nombre: 'Eje 2 · Delantero 2', tipo: 'arrastre', dual: true, vidaDefault: 105000, mmInit: 16, mult: 0.95 },
+          { num: 3, nombre: 'Eje 3 · Trasero 1', tipo: 'arrastre', dual: true, vidaDefault: 105000, mmInit: 16, mult: 0.95 },
+          { num: 4, nombre: 'Eje 4 · Trasero 2', tipo: 'arrastre', dual: true, vidaDefault: 90000, mmInit: 16, mult: 1.08 }
+        ]
+      }
+    };
+
+    function detectDefaultAxleConfig(u) {
+      if (u.configEjes && AXLE_PRESETS[u.configEjes]) return u.configEjes;
+      const tipo = String(u.tipo || '').toLowerCase();
+      const mod = String(u.modelo || '').toLowerCase();
+      if (tipo.includes('semi')) return mod.includes('2 eje') ? 'semi_2' : 'semi_3';
+      if (tipo.includes('acoplado')) return mod.includes('4 eje') ? 'acoplado_4' : 'acoplado_3';
+      if (tipo.includes('chasis')) return (mod.includes('6x2') || mod.includes('3 eje')) ? 'chasis_3' : 'chasis_2';
+      return (mod.includes('6x2') || mod.includes('6x4')) ? 'tractor_6x2' : 'tractor_4x2';
+    }
+
+    function buildWheelsForConfig(configId, u, preserveExisting = true) {
+      const preset = AXLE_PRESETS[configId] || AXLE_PRESETS.tractor_4x2;
+      const existingByPos = {};
+      if (preserveExisting && Array.isArray(u.ruedas)) {
+        u.ruedas.forEach(w => { if (w && w.pos) existingByPos[w.pos] = w; });
+      }
+      const plateSeed = String(u.patente || 'AL').replace(/[^A-Z0-9]/g, '').slice(-3) || 'AL';
+      const baseKm = Math.max(0, Number(u.kmGomasActual) || 0);
+      const wheels = [];
+      let seq = 1;
+
+      preset.axles.forEach(ax => {
+        const sides = ax.dual
+          ? [
+              { code: 'IE', lado: 'Izq Ext', side: 'left' },
+              { code: 'II', lado: 'Izq Int', side: 'left' },
+              { code: 'DI', lado: 'Der Int', side: 'right' },
+              { code: 'DE', lado: 'Der Ext', side: 'right' }
+            ]
+          : [
+              { code: 'I', lado: 'Izquierda', side: 'left' },
+              { code: 'D', lado: 'Derecha', side: 'right' }
+            ];
+
+        sides.forEach(s => {
+          const pos = `E${ax.num}-${s.code}`;
+          const prev = existingByPos[pos];
+          if (prev) {
+            wheels.push(Object.assign({}, prev, {
+              pos, ejeNum: ax.num, ejeNombre: ax.nombre, ejeTipo: ax.tipo,
+              lado: s.lado, side: s.side, axleMult: ax.mult
+            }));
+          } else {
+            wheels.push({
+              pos,
+              ejeNum: ax.num,
+              ejeNombre: ax.nombre,
+              ejeTipo: ax.tipo,
+              lado: s.lado,
+              side: s.side,
+              axleMult: ax.mult,
+              fuego: `${plateSeed}-${String(seq).padStart(2, '0')}`,
+              marca: ax.tipo === 'direccional' ? 'Michelin X Multi' : (ax.tipo === 'traccion' ? 'Bridgestone M729' : 'Pirelli TR01'),
+              medida: '295/80 R22.5',
+              vida: 'Nueva',
+              kmRodados: baseKm,
+              vidaUtilKm: Number(u.vidaUtilGomasKm) ? Math.round((Number(u.vidaUtilGomasKm) + ax.vidaDefault) / 2) : ax.vidaDefault,
+              mmInicial: ax.mmInit,
+              mmActual: null,
+              fechaColocacion: '',
+              notas: ''
+            });
+          }
+          seq++;
+        });
+      });
+      return wheels;
+    }
+
+    function ensureUnitAxleMap(u) {
+      if (!u) return u;
+      if (typeof u.ruedas === 'string' && u.ruedas.trim()) {
+        try { u.ruedas = JSON.parse(u.ruedas); } catch (e) { u.ruedas = []; }
+      }
+      const cfg = detectDefaultAxleConfig(u);
+      u.configEjes = cfg;
+      if (!Array.isArray(u.ruedas) || !u.ruedas.length) {
+        u.ruedas = buildWheelsForConfig(cfg, u, false);
+      } else {
+        // Asegurar metadatos de eje actualizados sin sobrescribir datos del usuario
+        const preset = AXLE_PRESETS[cfg] || AXLE_PRESETS.tractor_4x2;
+        u.ruedas.forEach(w => {
+          const ax = preset.axles.find(a => a.num === Number(w.ejeNum)) || preset.axles[0];
+          w.kmRodados = Math.max(0, Number(w.kmRodados) || 0);
+          w.vidaUtilKm = Math.max(5000, Number(w.vidaUtilKm) || ax.vidaDefault);
+          w.mmInicial = Number(w.mmInicial) || ax.mmInit;
+          if (w.mmActual === '' || w.mmActual === undefined) w.mmActual = null;
+          else if (w.mmActual !== null) w.mmActual = Number(w.mmActual);
+          if (!w.axleMult) w.axleMult = ax.mult || 1.0;
+          if (!w.side) w.side = (String(w.lado || '').toLowerCase().startsWith('izq') || String(w.pos || '').includes('-I')) ? 'left' : 'right';
+        });
+      }
+      return u;
+    }
+
+    function calcWheelWear(w, u) {
+      const carga = Math.max(0, Number(u.cargaPromedioTn) || 0);
+      const cap = Math.max(1, Number(u.capacidadMaxTn) || 30);
+      const loadRatio = Math.min(1.25, carga / cap);
+      const loadFactor = 0.85 + 0.35 * loadRatio;
+
+      // Si hay medición real con profundímetro (mm), tiene prioridad exacta
+      if (w.mmActual !== null && w.mmActual !== '' && !isNaN(Number(w.mmActual))) {
+        const mmInit = Math.max(6, Number(w.mmInicial) || 16);
+        const mmNow = Math.max(0, Number(w.mmActual));
+        const usable = Math.max(2, mmInit - 2.0); // 2.0 mm piso crítico (legal 1.6 mm, recapar a 3 mm)
+        const wearPct = Math.min(100, Math.max(0, Math.round(((mmInit - mmNow) / usable) * 100)));
+        return {
+          wearPct,
+          healthPct: 100 - wearPct,
+          source: 'mm',
+          mmActual: mmNow,
+          loadFactor
+        };
+      }
+
+      const km = Math.max(0, Number(w.kmRodados) || 0);
+      const vidaKm = Math.max(5000, Number(w.vidaUtilKm) || 90000);
+      const axleMult = Number(w.axleMult) || 1.0;
+      const recapFactor = w.vida === '2° Recapado' ? 1.18 : (w.vida === '1° Recapado' ? 1.08 : 1.0);
+      const wearPct = Math.min(100, Math.round((km / vidaKm) * 100 * loadFactor * axleMult * recapFactor));
+      return {
+        wearPct,
+        healthPct: 100 - wearPct,
+        source: 'km',
+        mmActual: null,
+        loadFactor
+      };
+    }
+
     function calcUnitTelemetry(u) {
+      ensureUnitAxleMap(u);
       const kmActual = Number(u.kmActual) || 0;
       const kmUltimo = Number(u.kmUltimoService) || 0;
       const intervalo = Math.max(1000, Number(u.intervaloServiceKm) || 25000);
@@ -1697,16 +2027,34 @@
       const oilWearPct = Math.min(100, Math.round((kmSinceOil / intervalo) * 100));
       const oilRemainKm = Math.max(0, intervalo - kmSinceOil);
 
-      const kmGomas = Math.max(0, Number(u.kmGomasActual) || 0);
-      const vidaGomas = Math.max(5000, Number(u.vidaUtilGomasKm) || 95000);
       const carga = Math.max(0, Number(u.cargaPromedioTn) || 0);
       const cap = Math.max(1, Number(u.capacidadMaxTn) || 30);
       const loadRatio = Math.min(1.25, carga / cap);
-      // Factor de desgaste por carga: a mayor carga relativa, acelera el desgaste de banda
       const loadFactor = 0.85 + 0.35 * loadRatio;
-      const tireWearPct = Math.min(100, Math.round((kmGomas / vidaGomas) * 100 * loadFactor));
+
+      const wheelStats = u.ruedas.map(w => ({ wheel: w, stats: calcWheelWear(w, u) }));
+      const worstEntry = wheelStats.reduce((best, cur) => (!best || cur.stats.wearPct > best.stats.wearPct) ? cur : best, null);
+      const avgTireWearPct = wheelStats.length
+        ? Math.round(wheelStats.reduce((s, x) => s + x.stats.wearPct, 0) / wheelStats.length)
+        : 0;
+      const tireWearPct = worstEntry ? worstEntry.stats.wearPct : avgTireWearPct;
       const tireHealthPct = Math.max(0, 100 - tireWearPct);
       const oilHealthPct = Math.max(0, 100 - oilWearPct);
+
+      // Agrupado por eje para esquema y Camión 3D
+      const axleMap = {};
+      wheelStats.forEach(entry => {
+        const n = entry.wheel.ejeNum;
+        if (!axleMap[n]) {
+          axleMap[n] = { num: n, nombre: entry.wheel.ejeNombre, tipo: entry.wheel.ejeTipo, wheels: [], maxWear: 0, avgWear: 0 };
+        }
+        axleMap[n].wheels.push(entry);
+        if (entry.stats.wearPct > axleMap[n].maxWear) axleMap[n].maxWear = entry.stats.wearPct;
+      });
+      const axles = Object.values(axleMap).sort((a, b) => a.num - b.num);
+      axles.forEach(ax => {
+        ax.avgWear = Math.round(ax.wheels.reduce((s, x) => s + x.stats.wearPct, 0) / ax.wheels.length);
+      });
 
       const frenosSalud = Math.max(0, Math.min(100, Number(u.frenosSalud ?? 80)));
       const filtrosSalud = Math.max(0, Math.min(100, Number(u.filtrosSalud ?? 80)));
@@ -1719,7 +2067,8 @@
 
       return {
         kmSinceOil, oilWearPct, oilHealthPct, oilRemainKm,
-        tireWearPct, tireHealthPct, loadRatio, loadFactor,
+        tireWearPct, avgTireWearPct, tireHealthPct, loadRatio, loadFactor,
+        wheelStats, worstEntry, axles,
         frenosSalud, filtrosSalud, minDocDays, docStatus
       };
     }
@@ -1749,13 +2098,16 @@
             nav: 'flota', id: u.id
           });
         }
-        if (t.tireWearPct >= 75) {
+        if (t.worstEntry && t.worstEntry.stats.wearPct >= 75) {
+          const w = t.worstEntry.wheel;
+          const st = t.worstEntry.stats;
+          const critCount = t.wheelStats.filter(x => x.stats.wearPct >= 75).length;
           alerts.push({
-            severity: t.tireWearPct >= 88 ? 'danger' : 'warn',
-            sort: t.tireWearPct >= 88 ? -8 : 8,
-            title: `${u.patente} — Desgaste de gomas (${t.tireWearPct}%)`,
-            meta: `${fmtNum(u.kmGomasActual)} km con carga prom. ${u.cargaPromedioTn} tn`,
-            nav: 'flota', id: u.id
+            severity: st.wearPct >= 88 ? 'danger' : 'warn',
+            sort: st.wearPct >= 88 ? -8 : 8,
+            title: `${u.patente} — Cubierta ${w.pos} (${st.wearPct}%)`,
+            meta: `${w.ejeNombre} · Fuego ${w.fuego || 'S/N'} · ${st.source === 'mm' ? `${st.mmActual} mm` : `${fmtNum(w.kmRodados)} km`}${critCount > 1 ? ` (+${critCount - 1} más)` : ''}`,
+            nav: 'flota', id: u.id, wheelPos: w.pos
           });
         }
       });
@@ -2369,7 +2721,7 @@
               ${alerts.length ? `
                 <div class="alert-list">
                   ${alerts.slice(0, 6).map(a => `
-                    <div class="alert-row" style="cursor:pointer;" onclick="jumpToAlert('${a.nav}', '${a.id || ''}')">
+                    <div class="alert-row" style="cursor:pointer;" onclick="jumpToAlert('${a.nav}', '${a.id || ''}', '${a.wheelPos || ''}')">
                       <div>
                         <div class="alert-row-title">${escapeHtml(a.title)}</div>
                         <div class="alert-row-meta">${escapeHtml(a.meta)}</div>
@@ -2433,8 +2785,12 @@
       `;
     }
 
-    function jumpToAlert(nav, id) {
-      if (nav === 'flota' && id) ui.fleetSelectedId = id;
+    function jumpToAlert(nav, id, wheelPos = '') {
+      if (nav === 'flota' && id) {
+        ui.fleetSelectedId = id;
+        ui.fleetSelectedWheelPos = wheelPos || null;
+        if (wheelPos) ui.fleet3DMode = 'tire';
+      }
       if (nav === 'gastos') ui.gastosOnlyPending = true;
       navigate(nav);
     }
@@ -2845,8 +3201,11 @@
     function applyTripKmToUnit(unitId, km, pesoTn) {
       const u = state.flota.find(x => x.id === unitId);
       if (!u) return;
-      u.kmActual = (Number(u.kmActual) || 0) + (Number(km) || 0);
-      u.kmGomasActual = (Number(u.kmGomasActual) || 0) + (Number(km) || 0);
+      ensureUnitAxleMap(u);
+      const addKm = Number(km) || 0;
+      u.kmActual = (Number(u.kmActual) || 0) + addKm;
+      u.kmGomasActual = (Number(u.kmGomasActual) || 0) + addKm;
+      u.ruedas.forEach(w => { w.kmRodados = (Number(w.kmRodados) || 0) + addKm; });
       if (pesoTn > 0) {
         u.cargaPromedioTn = Math.round(((Number(u.cargaPromedioTn) || pesoTn) * 0.7 + pesoTn * 0.3) * 10) / 10;
       }
@@ -3071,6 +3430,22 @@
     /* =========================================================================
        4. FLOTA, MANTENIMIENTO Y VISUALIZADOR 3D DE DESGASTE
        ========================================================================= */
+    function getSelectedWheelEntry(unit, tel) {
+      if (!tel.wheelStats.length) return null;
+      let entry = tel.wheelStats.find(x => x.wheel.pos === ui.fleetSelectedWheelPos);
+      if (!entry) {
+        entry = tel.worstEntry || tel.wheelStats[0];
+        ui.fleetSelectedWheelPos = entry.wheel.pos;
+      }
+      return entry;
+    }
+
+    function lifeShortTag(vida) {
+      if (vida === '1° Recapado') return 'R1';
+      if (vida === '2° Recapado') return 'R2';
+      return 'N';
+    }
+
     function renderFlota(el) {
       if (!ui.fleetSelectedId || !state.flota.some(u => u.id === ui.fleetSelectedId)) {
         ui.fleetSelectedId = state.flota[0]?.id || null;
@@ -3087,15 +3462,27 @@
       }
 
       const tel = calcUnitTelemetry(unit);
+      const selEntry = getSelectedWheelEntry(unit, tel);
+      const selW = selEntry?.wheel;
+      const selS = selEntry?.stats;
       const unitMaint = state.mantenimientos
         .filter(m => m.unidadId === unit.id)
         .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
 
+      const activeTirePct = selS ? selS.wearPct : tel.tireWearPct;
       const modeInfo = ui.fleet3DMode === 'tire'
-        ? { label: 'Desgaste de Neumático', pct: tel.tireWearPct, good: tel.tireWearPct < 60, warn: tel.tireWearPct < 85, sub: `${fmtNum(unit.kmGomasActual)} / ${fmtNum(unit.vidaUtilGomasKm)} km · Factor carga ×${tel.loadFactor.toFixed(2)}` }
+        ? {
+            label: selW ? `Cubierta ${selW.pos} · Fuego ${selW.fuego || 'S/N'}` : 'Desgaste de Neumático',
+            pct: activeTirePct,
+            good: activeTirePct < 60,
+            warn: activeTirePct < 85,
+            sub: selW
+              ? `${selW.ejeNombre} · ${selW.marca || 'Sin marca'} (${selW.vida}) · ${selS.source === 'mm' ? `Medido: ${selS.mmActual} mm` : `${fmtNum(selW.kmRodados)} / ${fmtNum(selW.vidaUtilKm)} km`}`
+              : `${fmtNum(unit.kmGomasActual)} km`
+          }
         : ui.fleet3DMode === 'oil'
           ? { label: 'Uso de Aceite de Motor', pct: tel.oilWearPct, good: tel.oilWearPct < 65, warn: tel.oilWearPct < 88, sub: `${fmtNum(tel.kmSinceOil)} km desde último service · Restan ${fmtNum(tel.oilRemainKm)} km` }
-          : { label: 'Salud General Unidad', pct: Math.round((tel.tireHealthPct + tel.oilHealthPct + tel.frenosSalud + tel.filtrosSalud) / 4), good: true, warn: true, sub: `Carga ${unit.cargaPromedioTn}/${unit.capacidadMaxTn} tn · Frenos ${tel.frenosSalud}% · Filtros ${tel.filtrosSalud}%`, isHealth: true };
+          : { label: 'Salud General Unidad', pct: Math.round((tel.tireHealthPct + tel.oilHealthPct + tel.frenosSalud + tel.filtrosSalud) / 4), good: true, warn: true, sub: `${tel.axles.length} ejes (${unit.ruedas.length} cubiertas) · Carga ${unit.cargaPromedioTn}/${unit.capacidadMaxTn} tn · Frenos ${tel.frenosSalud}%`, isHealth: true };
 
       const hudColor = modeInfo.isHealth
         ? (modeInfo.pct >= 70 ? 'var(--ok)' : modeInfo.pct >= 45 ? 'var(--warn)' : 'var(--danger)')
@@ -3104,7 +3491,7 @@
       el.innerHTML = `
         <div class="toolbar">
           <div class="toolbar-group">
-            <span class="text-secondary" style="font-size:13px;">Seleccioná una unidad para inspeccionar el desgaste 3D, vencimientos e historial.</span>
+            <span class="text-secondary" style="font-size:13px;">Seleccioná una unidad y tocá cualquier rueda del esquema para inspeccionarla en 3D, rotar o recambiar.</span>
           </div>
           <div class="toolbar-group">
             <button class="btn btn-primary btn-sm" onclick="openUnitModal()">+ Nueva Unidad</button>
@@ -3125,7 +3512,7 @@
                   </div>
                   <div style="font-weight:700;font-size:13.5px;">${escapeHtml(u.marca)} ${escapeHtml(u.modelo)}</div>
                   <div class="text-muted mono" style="font-size:11.5px;display:flex;justify-content:space-between;">
-                    <span>${escapeHtml(u.tipo)}</span>
+                    <span>${escapeHtml(u.tipo)} · ${u.ruedas.length}g</span>
                     <span>${fmtNum(u.kmActual)} km</span>
                   </div>
                 </button>
@@ -3166,9 +3553,9 @@
                     <div id="canvas3DHost" style="width:100%;height:100%;"></div>
                     <div class="viewport-hud-bottom">
                       <div class="hud-readout">
-                        <div style="color:var(--text-secondary);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${modeInfo.label}</div>
+                        <div id="hud3DLabel" style="color:var(--text-secondary);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">${escapeHtml(modeInfo.label)}</div>
                         <div id="hud3DPercent" class="hud-big-pct" style="color:${hudColor};">${modeInfo.pct}%</div>
-                        <div id="hud3DSub" style="font-size:11.5px;color:var(--text-secondary);">${modeInfo.sub}</div>
+                        <div id="hud3DSub" style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(modeInfo.sub)}</div>
                       </div>
                       <div class="hud-readout" style="font-size:11px;color:var(--text-muted);">
                         Arrastrá para rotar 360°
@@ -3180,7 +3567,7 @@
                   <div class="wear-controls">
                     <div class="wear-metric-row">
                       <div class="wear-metric-top">
-                        <span>Carga habitual / actual (impacta desgaste de goma)</span>
+                        <span>Carga habitual / actual (impacta desgaste por eje)</span>
                         <span class="mono" id="valCargaSlider">${unit.cargaPromedioTn} / ${unit.capacidadMaxTn} tn</span>
                       </div>
                       <input id="sliderCarga" class="range-slider" type="range" min="0" max="${Math.max(30, unit.capacidadMaxTn || 30)}" step="1" value="${unit.cargaPromedioTn}" oninput="liveUpdateUnitWear('${unit.id}', 'cargaPromedioTn', this.value)" />
@@ -3188,13 +3575,13 @@
 
                     <div class="wear-metric-row">
                       <div class="wear-metric-top">
-                        <span>Desgaste Cubiertas (Gomas)</span>
+                        <span>Cubierta más exigida (${selW ? escapeHtml(tel.worstEntry.wheel.pos) : '—'})</span>
                         <span class="mono ${tel.tireWearPct >= 85 ? 'text-danger' : tel.tireWearPct >= 60 ? 'text-warn' : 'text-ok'}" id="valTireWear">${tel.tireWearPct}%</span>
                       </div>
                       <div class="progress-track"><div id="barTireWear" class="progress-fill" style="width:${tel.tireWearPct}%;background:${tel.tireWearPct >= 85 ? 'var(--danger)' : tel.tireWearPct >= 60 ? 'var(--warn)' : 'var(--ok)'};"></div></div>
-                      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-                        <span class="field-hint mono" id="hintTireKm">${fmtNum(unit.kmGomasActual)} km rodados</span>
-                        <button class="btn btn-sm" onclick="resetUnitComponent('${unit.id}', 'tires')">Cambiar gomas (0%)</button>
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:6px;">
+                        <span class="field-hint mono" id="hintTireKm">Prom. unidad: ${tel.avgTireWearPct}% · ${unit.ruedas.length} ruedas</span>
+                        <button class="btn btn-sm" onclick="resetUnitComponent('${unit.id}', 'tires')">Cambiar todas</button>
                       </div>
                     </div>
 
@@ -3212,7 +3599,7 @@
 
                     <div class="wear-metric-row">
                       <div class="wear-metric-top">
-                        <span>Odómetro actual (km)</span>
+                        <span>Odómetro actual (suma km a todas las ruedas)</span>
                         <span class="mono">${fmtNum(unit.kmActual)} km</span>
                       </div>
                       <div style="display:flex;gap:6px;margin-top:2px;align-items:center;">
@@ -3221,6 +3608,133 @@
                       </div>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MAPA INTERACTIVO DE EJES Y RUEDAS INDIVIDUALES (GOMERÍA PRO) -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Mapa de Ejes y Cubiertas por Rueda</h3>
+                  <div class="text-muted" style="font-size:12px;">Tocá cualquier rueda para verla en 3D, cargar N° de fuego / mm, rotar o recambiar</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <label class="text-secondary" style="font-size:12px;font-weight:600;">Configuración:</label>
+                  <select id="axleConfigSelect" class="select-compact" onchange="changeUnitAxleConfig('${unit.id}', this.value)">
+                    ${Object.entries(AXLE_PRESETS).map(([key, cfg]) => `<option value="${key}" ${key === unit.configEjes ? 'selected' : ''}>${escapeHtml(cfg.label)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="panel-body">
+                <div class="axle-studio-grid">
+                  <!-- ESQUEMA DE EJES -->
+                  <div class="chassis-diagram">
+                    <div class="chassis-front-tag">▲ FRENTE DE LA UNIDAD ▲</div>
+                    ${tel.axles.map(ax => {
+                      const leftWheels = ax.wheels.filter(x => x.wheel.side === 'left');
+                      const rightWheels = ax.wheels.filter(x => x.wheel.side === 'right');
+                      const axClass = ax.maxWear >= 85 ? 'badge-danger' : ax.maxWear >= 60 ? 'badge-warn' : 'badge-ok';
+                      const renderWheelBtn = (entry) => {
+                        const w = entry.wheel;
+                        const st = entry.stats;
+                        const wCls = st.wearPct >= 85 ? 'wear-danger' : st.wearPct >= 60 ? 'wear-warn' : 'wear-ok';
+                        const pctCol = st.wearPct >= 85 ? 'var(--danger)' : st.wearPct >= 60 ? 'var(--warn)' : 'var(--ok)';
+                        const isSel = selW && selW.pos === w.pos;
+                        return `
+                          <button type="button" class="wheel-btn ${wCls} ${isSel ? 'selected' : ''}" onclick="selectFleetWheel('${w.pos}')" title="${escapeHtml(w.ejeNombre)} · ${escapeHtml(w.lado)} · Fuego ${escapeHtml(w.fuego || 'S/N')}">
+                            <span class="wheel-life-tag" title="${escapeHtml(w.vida)}">${lifeShortTag(w.vida)}</span>
+                            <span class="wheel-pos">${escapeHtml(w.pos)}</span>
+                            <span class="wheel-pct" style="color:${pctCol};">${st.wearPct}%</span>
+                            <span class="wheel-meta">${st.source === 'mm' ? `${st.mmActual} mm` : escapeHtml(w.fuego || 'S/N')}</span>
+                          </button>
+                        `;
+                      };
+                      return `
+                        <div class="axle-row">
+                          <div class="axle-row-head">
+                            <strong>${escapeHtml(ax.nombre)}</strong>
+                            <span class="badge ${axClass} mono">Máx ${ax.maxWear}% · Prom ${ax.avgWear}%</span>
+                          </div>
+                          <div class="axle-track">
+                            <div class="axle-side left">${leftWheels.map(renderWheelBtn).join('')}</div>
+                            <div class="axle-bar"></div>
+                            <div class="axle-side right">${rightWheels.map(renderWheelBtn).join('')}</div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);padding-top:4px;border-top:1px solid var(--border-subtle);">
+                      <span><strong style="color:#cbd5e1;">N</strong> = Nueva</span>
+                      <span><strong style="color:#cbd5e1;">R1</strong> = 1° Recapado</span>
+                      <span><strong style="color:#cbd5e1;">R2</strong> = 2° Recapado</span>
+                      <span><strong style="color:var(--ok);">●</strong> &lt;60%</span>
+                      <span><strong style="color:var(--warn);">●</strong> 60-84%</span>
+                      <span><strong style="color:var(--danger);">●</strong> ≥85%</span>
+                    </div>
+                  </div>
+
+                  <!-- INSPECTOR DE RUEDA SELECCIONADA -->
+                  ${selW ? `
+                    <div class="wheel-inspector">
+                      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                        <div>
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span class="plate-tag">${escapeHtml(selW.pos)}</span>
+                            <span class="badge ${selS.wearPct >= 85 ? 'badge-danger' : selS.wearPct >= 60 ? 'badge-warn' : 'badge-ok'}">${selS.wearPct}% desgaste</span>
+                          </div>
+                          <div style="font-size:13px;font-weight:700;margin-top:5px;">${escapeHtml(selW.ejeNombre)} · ${escapeHtml(selW.lado)}</div>
+                        </div>
+                        <span class="badge badge-info">${escapeHtml(selW.vida)}</span>
+                      </div>
+
+                      <div class="progress-track">
+                        <div class="progress-fill" style="width:${selS.wearPct}%;background:${selS.wearPct >= 85 ? 'var(--danger)' : selS.wearPct >= 60 ? 'var(--warn)' : 'var(--ok)'};"></div>
+                      </div>
+
+                      <div class="wheel-kv-grid">
+                        <div class="wheel-kv">
+                          <div class="wheel-kv-label">N° de Fuego / Serie</div>
+                          <div class="wheel-kv-val mono">${escapeHtml(selW.fuego || 'Sin asignar')}</div>
+                        </div>
+                        <div class="wheel-kv">
+                          <div class="wheel-kv-label">Marca y Medida</div>
+                          <div class="wheel-kv-val">${escapeHtml(selW.marca || '—')} <span class="text-muted mono" style="font-size:11px;">${escapeHtml(selW.medida || '')}</span></div>
+                        </div>
+                        <div class="wheel-kv">
+                          <div class="wheel-kv-label">Km Rodados / Vida Útil</div>
+                          <div class="wheel-kv-val mono">${fmtNum(selW.kmRodados)} / ${fmtNum(selW.vidaUtilKm)} km</div>
+                        </div>
+                        <div class="wheel-kv">
+                          <div class="wheel-kv-label">Profundidad Dibujo</div>
+                          <div class="wheel-kv-val mono">
+                            ${selS.source === 'mm'
+                              ? `<span class="${selS.mmActual <= 3.5 ? 'text-danger' : selS.mmActual <= 6 ? 'text-warn' : 'text-ok'}">${selS.mmActual} mm</span> <span class="text-muted" style="font-size:10.5px;">(medido)</span>`
+                              : `<span class="text-secondary">~${Math.max(2, (selW.mmInicial - (selW.mmInicial - 2) * (selS.wearPct / 100))).toFixed(1)} mm</span> <span class="text-muted" style="font-size:10.5px;">(est.)</span>`}
+                          </div>
+                        </div>
+                        <div class="wheel-kv">
+                          <div class="wheel-kv-label">Fecha Colocación</div>
+                          <div class="wheel-kv-val mono">${escapeHtml(fmtDateAR(selW.fechaColocacion))}</div>
+                        </div>
+                        <div class="wheel-kv">
+                          <div class="wheel-kv-label">Base de Cálculo</div>
+                          <div class="wheel-kv-val">${selS.source === 'mm' ? 'Profundímetro (mm)' : `Km + Carga (×${selS.loadFactor.toFixed(2)})`}</div>
+                        </div>
+                      </div>
+
+                      ${selW.notas ? `<div class="field-hint" style="padding:7px 9px;background:rgba(255,255,255,0.03);border-radius:6px;">${escapeHtml(selW.notas)}</div>` : ''}
+
+                      <div style="display:flex;flex-direction:column;gap:7px;margin-top:2px;">
+                        <button id="btnEditWheel" class="btn btn-primary btn-sm btn-block" onclick="openWheelModal('${unit.id}', '${selW.pos}')">Editar cubierta / Cargar mm</button>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                          <button id="btnRotateWheel" class="btn btn-sm" onclick="openRotateWheelModal('${unit.id}', '${selW.pos}')">Rotar / Permutar</button>
+                          <button id="btnReplaceWheel" class="btn btn-ok btn-sm" onclick="openReplaceWheelModal('${unit.id}', '${selW.pos}')">Cambiar / Recapar</button>
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
                 </div>
               </div>
             </div>
@@ -3272,6 +3786,230 @@
 
     function selectFleetUnit(id) {
       ui.fleetSelectedId = id;
+      ui.fleetSelectedWheelPos = null;
+      renderAdminView();
+    }
+
+    function selectFleetWheel(pos) {
+      ui.fleetSelectedWheelPos = pos;
+      renderAdminView();
+    }
+
+    function changeUnitAxleConfig(unitId, newConfig) {
+      const u = state.flota.find(x => x.id === unitId);
+      if (!u || !AXLE_PRESETS[newConfig]) return;
+      u.configEjes = newConfig;
+      u.ruedas = buildWheelsForConfig(newConfig, u, true);
+      ui.fleetSelectedWheelPos = u.ruedas[0]?.pos || null;
+      saveState();
+      enqueueOp({ type: 'upsert', sheet: 'Flota', record: u });
+      toast(`Configuración actualizada: ${AXLE_PRESETS[newConfig].label}`, 'ok');
+      renderAdminView();
+    }
+
+    function openWheelModal(unitId, pos) {
+      const u = state.flota.find(x => x.id === unitId);
+      if (!u) return;
+      ensureUnitAxleMap(u);
+      const w = u.ruedas.find(x => x.pos === pos);
+      if (!w) return;
+
+      openModal(`Cubierta ${w.pos} — ${w.ejeNombre} (${w.lado})`, `
+        <form id="wheelForm" onsubmit="saveWheelForm(event, '${u.id}', '${w.pos}')">
+          <div class="form-grid">
+            <div class="field"><label>N° de Fuego / Serie</label><input id="wfFuego" class="mono" value="${escapeHtml(w.fuego || '')}" placeholder="Ej: AL-104" /></div>
+            <div class="field"><label>Vida / Estado</label>
+              <select id="wfVida">
+                ${['Nueva', '1° Recapado', '2° Recapado'].map(v => `<option value="${v}" ${v === w.vida ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>Marca / Modelo</label><input id="wfMarca" value="${escapeHtml(w.marca || '')}" placeholder="Ej: Michelin X Multi" /></div>
+            <div class="field"><label>Medida</label><input id="wfMedida" class="mono" value="${escapeHtml(w.medida || '')}" placeholder="Ej: 295/80 R22.5" /></div>
+            <div class="field"><label>Km rodados de esta cubierta</label><input id="wfKm" type="number" min="0" class="mono" value="${w.kmRodados}" /></div>
+            <div class="field"><label>Vida útil estimada (km)</label><input id="wfVidaKm" type="number" min="5000" class="mono" value="${w.vidaUtilKm}" /></div>
+            <div class="field">
+              <label>Dibujo nueva (mm)</label>
+              <input id="wfMmInit" type="number" step="0.5" min="8" max="26" class="mono" value="${w.mmInicial || 16}" />
+            </div>
+            <div class="field">
+              <label>Medición actual profundímetro (mm · opcional)</label>
+              <input id="wfMmNow" type="number" step="0.1" min="0" max="26" class="mono" value="${w.mmActual !== null && w.mmActual !== undefined ? w.mmActual : ''}" placeholder="Vacío = calcula por km" />
+              <span class="field-hint">Si cargás mm reales, el desgaste usa esta medición (recapar ~3 mm, legal 1,6 mm).</span>
+            </div>
+            <div class="field"><label>Fecha de colocación</label>${renderDateInputAR('wfFecha', w.fechaColocacion || '')}</div>
+            <div class="field"><label>Notas / Observaciones</label><input id="wfNotas" value="${escapeHtml(w.notas || '')}" placeholder="Ej: Parche interno, alineación" /></div>
+          </div>
+        </form>
+      `, `
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" form="wheelForm" class="btn btn-primary">Guardar Cubierta</button>
+      `);
+    }
+
+    function saveWheelForm(e, unitId, pos) {
+      e.preventDefault();
+      const fechaCol = readDateInputISO('wfFecha');
+      if (fechaCol === null) return;
+      const u = state.flota.find(x => x.id === unitId);
+      const w = u?.ruedas?.find(x => x.pos === pos);
+      if (!w) return;
+
+      const mmRaw = document.getElementById('wfMmNow').value.trim();
+      w.fuego = document.getElementById('wfFuego').value.trim().toUpperCase();
+      w.vida = document.getElementById('wfVida').value;
+      w.marca = document.getElementById('wfMarca').value.trim();
+      w.medida = document.getElementById('wfMedida').value.trim();
+      w.kmRodados = Math.max(0, Number(document.getElementById('wfKm').value) || 0);
+      w.vidaUtilKm = Math.max(5000, Number(document.getElementById('wfVidaKm').value) || 90000);
+      w.mmInicial = Number(document.getElementById('wfMmInit').value) || 16;
+      w.mmActual = mmRaw === '' ? null : Number(mmRaw);
+      w.fechaColocacion = fechaCol;
+      w.notas = document.getElementById('wfNotas').value.trim();
+
+      saveState();
+      enqueueOp({ type: 'upsert', sheet: 'Flota', record: u });
+      closeModal();
+      toast(`Cubierta ${pos} actualizada`, 'ok');
+      renderAdminView();
+    }
+
+    function openRotateWheelModal(unitId, fromPos) {
+      const u = state.flota.find(x => x.id === unitId);
+      if (!u) return;
+      ensureUnitAxleMap(u);
+      const fromW = u.ruedas.find(x => x.pos === fromPos);
+      if (!fromW) return;
+      const others = u.ruedas.filter(x => x.pos !== fromPos);
+
+      openModal(`Rotar / Permutar Cubierta ${fromPos}`, `
+        <form id="rotateWheelForm" onsubmit="confirmRotateWheel(event, '${u.id}', '${fromPos}')" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="padding:10px 12px;background:var(--bg-input);border-radius:8px;font-size:12.5px;">
+            <div><strong>Origen:</strong> <span class="plate-tag">${escapeHtml(fromW.pos)}</span> ${escapeHtml(fromW.ejeNombre)} (${escapeHtml(fromW.lado)})</div>
+            <div class="text-secondary mono" style="margin-top:4px;">Fuego ${escapeHtml(fromW.fuego || 'S/N')} · ${escapeHtml(fromW.marca)} · ${escapeHtml(fromW.vida)} · ${fmtNum(fromW.kmRodados)} km</div>
+          </div>
+          <div class="field">
+            <label>Intercambiar con posición destino *</label>
+            <select id="rwDestPos" required>
+              ${others.map(o => `<option value="${o.pos}">${escapeHtml(o.pos)} — ${escapeHtml(o.ejeNombre)} (${escapeHtml(o.lado)}) · Fuego ${escapeHtml(o.fuego || 'S/N')} · ${fmtNum(o.kmRodados)} km</option>`).join('')}
+            </select>
+            <span class="field-hint">Se intercambian automáticamente N° de fuego, marca, vida, km y mm entre ambas posiciones y se registra en el historial.</span>
+          </div>
+          <div class="field">
+            <label>Taller / Nota de rotación (opcional)</label>
+            <input id="rwNota" placeholder="Ej: Permutación preventiva en gomería" />
+          </div>
+        </form>
+      `, `
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" form="rotateWheelForm" class="btn btn-primary">Confirmar Rotación</button>
+      `, 'modal-sm');
+    }
+
+    function confirmRotateWheel(e, unitId, fromPos) {
+      e.preventDefault();
+      const u = state.flota.find(x => x.id === unitId);
+      const toPos = document.getElementById('rwDestPos').value;
+      const fromW = u?.ruedas?.find(x => x.pos === fromPos);
+      const toW = u?.ruedas?.find(x => x.pos === toPos);
+      if (!fromW || !toW) return;
+
+      const swapFields = ['fuego', 'marca', 'medida', 'vida', 'kmRodados', 'vidaUtilKm', 'mmInicial', 'mmActual', 'fechaColocacion', 'notas'];
+      swapFields.forEach(f => {
+        const tmp = fromW[f];
+        fromW[f] = toW[f];
+        toW[f] = tmp;
+      });
+
+      const nota = document.getElementById('rwNota').value.trim();
+      const mRec = {
+        id: uid('mnt'),
+        unidadId: u.id,
+        fecha: todayISO(),
+        km: u.kmActual,
+        tipo: 'Cubiertas / Rotación',
+        taller: nota || 'Rotación interna',
+        costo: 0,
+        notas: `Permutación ${fromPos} (${toW.fuego || 'S/N'}) ↔ ${toPos} (${fromW.fuego || 'S/N'})`
+      };
+      state.mantenimientos.unshift(mRec);
+      ui.fleetSelectedWheelPos = toPos;
+
+      saveState();
+      enqueueOp({ type: 'upsert', sheet: 'Flota', record: u });
+      enqueueOp({ type: 'upsert', sheet: 'Mantenimientos', record: mRec });
+      closeModal();
+      toast(`Rotación realizada: ${fromPos} ↔ ${toPos}`, 'ok');
+      renderAdminView();
+    }
+
+    function openReplaceWheelModal(unitId, pos) {
+      const u = state.flota.find(x => x.id === unitId);
+      const w = u?.ruedas?.find(x => x.pos === pos);
+      if (!w) return;
+      const isDir = w.ejeTipo === 'direccional';
+
+      openModal(`Cambiar / Recapar Cubierta en ${pos}`, `
+        <form id="replaceWheelForm" onsubmit="confirmReplaceWheel(event, '${u.id}', '${pos}')">
+          <div class="form-grid">
+            <div class="field">
+              <label>Acción *</label>
+              <select id="repVida">
+                <option value="Nueva">Montar cubierta Nueva (0 km)</option>
+                ${isDir ? '' : '<option value="1° Recapado">Montar 1° Recapado (0 km)</option><option value="2° Recapado">Montar 2° Recapado (0 km)</option>'}
+              </select>
+              ${isDir ? '<span class="field-hint">Eje direccional: se recomienda solo cubierta Nueva.</span>' : ''}
+            </div>
+            <div class="field"><label>N° de Fuego / Serie</label><input id="repFuego" class="mono" value="${escapeHtml(w.fuego || '')}" /></div>
+            <div class="field"><label>Marca</label><input id="repMarca" value="${escapeHtml(w.marca || '')}" /></div>
+            <div class="field"><label>Medida</label><input id="repMedida" class="mono" value="${escapeHtml(w.medida || '295/80 R22.5')}" /></div>
+            <div class="field"><label>Fecha colocación *</label>${renderDateInputAR('repFecha', todayISO(), true)}</div>
+            <div class="field"><label>Costo (ARS · opcional)</label><input id="repCosto" type="number" min="0" class="mono" value="0" /></div>
+            <div class="field col-span-2"><label>Gomería / Proveedor</label><input id="repTaller" placeholder="Ej: Neumáticos Litoral" /></div>
+          </div>
+        </form>
+      `, `
+        <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" form="replaceWheelForm" class="btn btn-ok">Confirmar Recambio (0 km)</button>
+      `);
+    }
+
+    function confirmReplaceWheel(e, unitId, pos) {
+      e.preventDefault();
+      const fecha = readDateInputISO('repFecha', true);
+      if (fecha === null) return;
+      const u = state.flota.find(x => x.id === unitId);
+      const w = u?.ruedas?.find(x => x.pos === pos);
+      if (!w) return;
+
+      const vida = document.getElementById('repVida').value;
+      const costo = Number(document.getElementById('repCosto').value) || 0;
+      const taller = document.getElementById('repTaller').value.trim();
+
+      w.vida = vida;
+      w.fuego = document.getElementById('repFuego').value.trim().toUpperCase();
+      w.marca = document.getElementById('repMarca').value.trim();
+      w.medida = document.getElementById('repMedida').value.trim();
+      w.kmRodados = 0;
+      w.mmActual = null;
+      w.fechaColocacion = fecha;
+
+      const mRec = {
+        id: uid('mnt'),
+        unidadId: u.id,
+        fecha,
+        km: u.kmActual,
+        tipo: 'Cubiertas / Recambio',
+        taller: taller || 'Gomería',
+        costo,
+        notas: `Posición ${pos} (${w.ejeNombre}) · ${vida} · Fuego ${w.fuego || 'S/N'} · ${w.marca}`
+      };
+      state.mantenimientos.unshift(mRec);
+
+      saveState();
+      enqueueOp({ type: 'upsert', sheet: 'Flota', record: u });
+      enqueueOp({ type: 'upsert', sheet: 'Mantenimientos', record: mRec });
+      closeModal();
+      toast(`Cubierta ${pos} renovada (${vida} · 0 km)`, 'ok');
       renderAdminView();
     }
 
@@ -3294,6 +4032,9 @@
       enqueueOp({ type: 'upsert', sheet: 'Flota', record: u });
 
       const tel = calcUnitTelemetry(u);
+      const selEntry = getSelectedWheelEntry(u, tel);
+      const selPct = selEntry ? selEntry.stats.wearPct : tel.tireWearPct;
+
       const cargaEl = document.getElementById('valCargaSlider');
       if (cargaEl) cargaEl.textContent = `${u.cargaPromedioTn} / ${u.capacidadMaxTn} tn`;
 
@@ -3310,12 +4051,10 @@
 
       if (ui.fleet3DMode === 'tire') {
         const hudPct = document.getElementById('hud3DPercent');
-        const hudSub = document.getElementById('hud3DSub');
         if (hudPct) {
-          hudPct.textContent = tel.tireWearPct + '%';
-          hudPct.style.color = tel.tireWearPct >= 85 ? 'var(--danger)' : tel.tireWearPct >= 60 ? 'var(--warn)' : 'var(--ok)';
+          hudPct.textContent = selPct + '%';
+          hudPct.style.color = selPct >= 85 ? 'var(--danger)' : selPct >= 60 ? 'var(--warn)' : 'var(--ok)';
         }
-        if (hudSub) hudSub.textContent = `${fmtNum(u.kmGomasActual)} / ${fmtNum(u.vidaUtilGomasKm)} km · Factor carga ×${tel.loadFactor.toFixed(2)}`;
       }
       if (activeStudio3D) activeStudio3D.updateTelemetry(u, tel);
     }
@@ -3323,26 +4062,33 @@
     function updateUnitOdometer(unitId) {
       const u = state.flota.find(x => x.id === unitId);
       if (!u) return;
+      ensureUnitAxleMap(u);
       const newKm = Number(document.getElementById('quickKmInput').value) || 0;
       const diff = Math.max(0, newKm - (Number(u.kmActual) || 0));
       u.kmActual = newKm;
       u.kmGomasActual = (Number(u.kmGomasActual) || 0) + diff;
+      if (diff > 0) {
+        u.ruedas.forEach(w => { w.kmRodados = (Number(w.kmRodados) || 0) + diff; });
+      }
       saveState();
       enqueueOp({ type: 'upsert', sheet: 'Flota', record: u });
-      toast(`Kilometraje actualizado a ${fmtNum(newKm)} km`, 'ok');
+      toast(`Kilometraje actualizado a ${fmtNum(newKm)} km (+${fmtNum(diff)} km sumados a todas las ruedas)`, 'ok');
       renderAdminView();
     }
 
     function resetUnitComponent(unitId, comp) {
       const u = state.flota.find(x => x.id === unitId);
       if (!u) return;
+      ensureUnitAxleMap(u);
       if (comp === 'oil') {
         u.kmUltimoService = u.kmActual;
         u.filtrosSalud = 100;
         toast('Cambio de aceite y filtros registrado (desgaste reiniciado a 0%)', 'ok');
       } else if (comp === 'tires') {
+        if (!confirm('¿Reiniciar a 0 km TODAS las cubiertas de esta unidad? (Para cambiar una sola rueda, usá el botón "Cambiar / Recapar" del mapa).')) return;
         u.kmGomasActual = 0;
-        toast('Recambio de cubiertas registrado (dibujo restaurado al 100%)', 'ok');
+        u.ruedas.forEach(w => { w.kmRodados = 0; w.mmActual = null; w.vida = 'Nueva'; w.fechaColocacion = todayISO(); });
+        toast('Todas las cubiertas de la unidad fueron reiniciadas a 0 km', 'ok');
       }
       saveState();
       enqueueOp({ type: 'upsert', sheet: 'Flota', record: u });
@@ -3430,9 +4176,11 @@
       };
       if (prev) Object.assign(prev, record);
       else state.flota.push(record);
-      ui.fleetSelectedId = record.id;
+      const savedUnit = prev || record;
+      ensureUnitAxleMap(savedUnit);
+      ui.fleetSelectedId = savedUnit.id;
       saveState();
-      enqueueOp({ type: 'upsert', sheet: 'Flota', record });
+      enqueueOp({ type: 'upsert', sheet: 'Flota', record: savedUnit });
       closeModal();
       toast('Unidad guardada', 'ok');
       renderAdminView();
@@ -3620,9 +4368,11 @@
 
       function applyTelemetry(u, t) {
         if (mode === 'tire') {
-          const wearRatio = t.tireWearPct / 100;
+          const selEntry = getSelectedWheelEntry(u, t);
+          const wearPct = selEntry ? selEntry.stats.wearPct : t.tireWearPct;
+          const wearRatio = wearPct / 100;
           const treadScale = Math.max(0.14, 1 - wearRatio * 0.86);
-          const col = healthColorHex(t.tireWearPct);
+          const col = healthColorHex(wearPct);
           refs.lugs.forEach(lug => {
             lug.scale.set(1, treadScale, 1);
             lug.material.color.setHex(wearRatio > 0.72 ? 0x2b1d1d : 0x1b2028);
@@ -3649,13 +4399,22 @@
           refs.oilSurface.material.color.copy(cNow).offsetHSL(0, 0, 0.08);
           refs.statusCollar.material.color.setHex(healthColorHex(t.oilWearPct));
         } else {
-          // Truck 3D subsystem tinting
-          const tireCol = healthColorHex(t.tireWearPct);
+          // Truck 3D subsystem tinting — cada eje pintado según su propio desgaste
           const oilCol = healthColorHex(t.oilWearPct);
           const brakeCol = healthColorHex(t.frenosSalud, true);
           const docCol = t.docStatus === 'danger' ? 0xef4444 : t.docStatus === 'warn' ? 0xf59e0b : 0x10b981;
 
-          refs.wheelRings.forEach(r => r.material.color.setHex(tireCol));
+          const axleList = t.axles || [];
+          if (Array.isArray(refs.axleRings)) {
+            refs.axleRings.forEach((pair, idx) => {
+              const ax = axleList[Math.min(idx, Math.max(0, axleList.length - 1))];
+              const axCol = healthColorHex(ax ? ax.maxWear : t.tireWearPct);
+              pair.forEach(r => r.material.color.setHex(axCol));
+            });
+          } else {
+            const tireCol = healthColorHex(t.tireWearPct);
+            refs.wheelRings.forEach(r => r.material.color.setHex(tireCol));
+          }
           refs.brakeHubs.forEach(b => b.material.color.setHex(brakeCol));
           refs.engineBar.material.color.setHex(oilCol);
           refs.docBeacon.material.color.setHex(docCol);
@@ -3901,13 +4660,15 @@
       refs.cargoFill.position.set(-0.78, 0.3, 0);
       group.add(refs.cargoFill);
 
-      // 5 Axles (10 wheels) with live tire wear & brake hubs
+      // 5 Axles (10 wheels) with independent per-axle tire wear & brake hubs
       refs.wheelRings = [];
+      refs.axleRings = [];
       refs.brakeHubs = [];
       const axleXs = [2.1, 1.05, -1.25, -1.78, -2.31];
       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.85 });
 
       axleXs.forEach(ax => {
+        const pair = [];
         [-0.64, 0.64].forEach(z => {
           const wMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 20), wheelMat);
           wMesh.rotation.x = Math.PI / 2;
@@ -3921,6 +4682,7 @@
           ring.position.set(ax, -0.58, z + (z > 0 ? 0.12 : -0.12));
           group.add(ring);
           refs.wheelRings.push(ring);
+          pair.push(ring);
 
           const hub = new THREE.Mesh(
             new THREE.CylinderGeometry(0.11, 0.11, 0.26, 12),
@@ -3931,6 +4693,7 @@
           group.add(hub);
           refs.brakeHubs.push(hub);
         });
+        refs.axleRings.push(pair);
       });
     }
 
@@ -3954,9 +4717,11 @@
         if (autoRotate) angle += 0.015;
 
         if (mode === 'tire') {
+          const sel = getSelectedWheelEntry(curUnit, curTel);
+          const pct = sel ? sel.stats.wearPct : curTel.tireWearPct;
           const rOuter = 96;
-          const col = healthColorCss(curTel.tireWearPct);
-          const treadH = Math.max(3, 16 * (1 - curTel.tireWearPct / 100));
+          const col = healthColorCss(pct);
+          const treadH = Math.max(3, 16 * (1 - pct / 100));
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(angle);

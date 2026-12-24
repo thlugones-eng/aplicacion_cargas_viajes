@@ -27,7 +27,8 @@ var SHEETS_SCHEMA = {
     'id', 'patente', 'tipo', 'marca', 'modelo', 'anio', 'kmActual',
     'kmUltimoService', 'intervaloServiceKm', 'kmGomasActual', 'vidaUtilGomasKm',
     'cargaPromedioTn', 'capacidadMaxTn', 'frenosSalud', 'filtrosSalud',
-    'vtoRto', 'vtoSeguro', 'vtoRuta', 'vtoSenasa', 'estado', 'notas'
+    'vtoRto', 'vtoSeguro', 'vtoRuta', 'vtoSenasa', 'estado', 'notas',
+    'configEjes', 'ruedas'
   ],
   Choferes: [
     'id', 'nombre', 'dniCuil', 'telefono', 'pin', 'esAdmin', 'tarifaFijaViaje',
