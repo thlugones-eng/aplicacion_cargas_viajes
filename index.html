@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="description" content="RutaControl: Sistema de gestión integral para empresas de transporte y cargas generales en camión. Control de viajes, flota con visualizador 3D de desgaste, choferes, fleteros, clientes y rentabilidad sincronizado con Google Sheets." />
   <meta name="theme-color" content="#0b0e13" />
-  <title>RutaControl — Gestión de Cargas Generales y Flota</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f59e0b'/%3E%3Cpath d='M5 21V9h12v12H5zm12-8h5l4 4v4h-9v-8z' fill='none' stroke='%230b0e13' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='22' r='2.5' fill='%230b0e13'/%3E%3Ccircle cx='22' cy='22' r='2.5' fill='%230b0e13'/%3E%3C/svg%3E" />
+  <title>Arias Lugones — Gestión de Cargas Generales y Flota</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='rb' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23dc2626'/%3E%3Cstop offset='50%25' stop-color='%23dc2626'/%3E%3Cstop offset='50%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23rb)'/%3E%3Cpath d='M5 21V9h12v12H5zm12-8h5l4 4v4h-9v-8z' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='22' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='22' cy='22' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -14,44 +14,52 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
   <style>
     :root {
-      --bg-canvas: #0b0e13;
-      --bg-sidebar: #0e1219;
-      --bg-surface: #141a23;
-      --bg-surface-top: #18202b;
-      --bg-elevated: #1c2432;
-      --bg-input: #0d1117;
-      --border-subtle: rgba(255, 255, 255, 0.07);
-      --border-medium: rgba(255, 255, 255, 0.13);
-      --border-focus: rgba(245, 158, 11, 0.55);
+      --bg-canvas: #090d16;
+      --bg-sidebar: #0c1220;
+      --bg-surface: #111a2c;
+      --bg-surface-top: #16233b;
+      --bg-surface-alt: #1d121a;
+      --bg-surface-alt-top: #271622;
+      --bg-elevated: #192844;
+      --bg-input: #0b111e;
+      --border-subtle: rgba(148, 184, 255, 0.11);
+      --border-medium: rgba(148, 184, 255, 0.2);
+      --border-red: rgba(239, 68, 68, 0.32);
+      --border-blue: rgba(59, 130, 246, 0.36);
+      --border-focus: rgba(59, 130, 246, 0.65);
 
-      --text-primary: #eef2f7;
-      --text-secondary: #98a4b8;
-      --text-muted: #647187;
+      --text-primary: #f1f5fb;
+      --text-secondary: #a3b3cc;
+      --text-muted: #6c7f9e;
 
-      --accent: #f59e0b;
-      --accent-hover: #fbbf24;
-      --accent-dim: rgba(245, 158, 11, 0.13);
+      --accent: #dc2626;
+      --accent-hover: #ef4444;
+      --accent-dim: rgba(220, 38, 38, 0.17);
+
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #3b82f6;
+      --accent-blue-dim: rgba(37, 99, 235, 0.18);
 
       --ok: #10b981;
-      --ok-dim: rgba(16, 185, 129, 0.13);
+      --ok-dim: rgba(16, 185, 129, 0.14);
       --warn: #f59e0b;
-      --warn-dim: rgba(245, 158, 11, 0.14);
+      --warn-dim: rgba(245, 158, 11, 0.15);
       --danger: #ef4444;
-      --danger-dim: rgba(239, 68, 68, 0.14);
-      --info: #38bdf8;
-      --info-dim: rgba(56, 189, 248, 0.13);
+      --danger-dim: rgba(239, 68, 68, 0.16);
+      --info: #3b82f6;
+      --info-dim: rgba(59, 130, 246, 0.16);
 
       --radius-sm: 6px;
       --radius-md: 10px;
       --radius-lg: 14px;
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72);
 
       --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
       --sidebar-w: 248px;
-      --topbar-h: 60px;
+      --topbar-h: 62px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -68,9 +76,24 @@
       min-height: 100vh;
     }
 
-    /* Subtle tactile noise/depth without grid clutter */
+    /* Sutil iluminación ambiental intercalada azul y rojo */
     body {
-      background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 158, 11, 0.055), transparent 60%);
+      background-image:
+        radial-gradient(ellipse 60% 42% at 12% -6%, rgba(37, 99, 235, 0.16), transparent 62%),
+        radial-gradient(ellipse 60% 42% at 88% -6%, rgba(220, 38, 38, 0.15), transparent 62%);
+    }
+
+    /* Franja superior fina intercalada rojo y azul */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 95;
+      pointer-events: none;
+      background: repeating-linear-gradient(90deg, #dc2626 0 72px, #2563eb 72px 144px);
     }
 
     button, input, select, textarea {
@@ -80,7 +103,7 @@
     }
 
     button { cursor: pointer; }
-    a { color: var(--accent); text-decoration: none; }
+    a { color: #60a5fa; text-decoration: none; }
     a:hover { text-decoration: underline; }
 
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -96,8 +119,8 @@
     /* Scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: var(--bg-canvas); }
-    ::-webkit-scrollbar-thumb { background: #263042; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334157; }
+    ::-webkit-scrollbar-thumb { background: #26395c; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #dc2626; }
 
     /* ================= BUTTONS ================= */
     .btn {
@@ -107,8 +130,8 @@
       gap: 7px;
       padding: 8px 14px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border-medium);
-      background: var(--bg-elevated);
+      border: 1px solid rgba(59, 130, 246, 0.34);
+      background: #162645;
       color: var(--text-primary);
       font-weight: 600;
       font-size: 13px;
@@ -116,37 +139,37 @@
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
       white-space: nowrap;
     }
-    .btn:hover { background: #242f41; border-color: rgba(255,255,255,0.22); }
+    .btn:hover { background: #1e3561; border-color: rgba(96, 165, 250, 0.55); }
     .btn:active { transform: translateY(1px); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0b0e13;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border-color: #dc2626;
+      color: #ffffff;
     }
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-primary:hover { background: linear-gradient(180deg, #f87171 0%, #ef4444 100%); border-color: #ef4444; }
 
     .btn-ok {
-      background: var(--ok);
-      border-color: var(--ok);
-      color: #06140f;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      border-color: #2563eb;
+      color: #ffffff;
     }
-    .btn-ok:hover { background: #34d399; border-color: #34d399; }
+    .btn-ok:hover { background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%); border-color: #3b82f6; }
 
     .btn-danger {
       background: var(--danger-dim);
-      border-color: rgba(239, 68, 68, 0.35);
+      border-color: rgba(239, 68, 68, 0.42);
       color: #fca5a5;
     }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.24); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
 
     .btn-ghost {
       background: transparent;
       border-color: transparent;
       color: var(--text-secondary);
     }
-    .btn-ghost:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
+    .btn-ghost:hover { background: rgba(59, 130, 246, 0.12); color: var(--text-primary); }
 
     .btn-sm { padding: 5px 8px; font-size: 11.5px; }
     .btn-lg { padding: 12px 18px; font-size: 14px; border-radius: var(--radius-md); }
@@ -186,7 +209,7 @@
     .field input:focus, .field select:focus, .field textarea:focus {
       outline: none;
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
     }
     .field textarea { resize: vertical; min-height: 68px; }
     .field-hint { font-size: 11.5px; color: var(--text-muted); }
@@ -203,12 +226,20 @@
     }
     .checkbox-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 
-    /* ================= SURFACES & CARDS ================= */
+    /* ================= SURFACES & CARDS (INTERCALADO AZUL / ROJO) ================= */
     .panel {
       background: linear-gradient(180deg, var(--bg-surface-top) 0%, var(--bg-surface) 100%);
       border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--accent-blue);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
+    }
+    .grid-2 > .panel:nth-child(even),
+    .grid-dashboard > .panel:nth-child(even),
+    .content-wrap > .panel:nth-of-type(even) {
+      background: linear-gradient(180deg, var(--bg-surface-alt-top) 0%, var(--bg-surface-alt) 100%);
+      border-color: rgba(239, 68, 68, 0.16);
+      border-top: 2px solid var(--accent);
     }
     .panel-header {
       display: flex;
@@ -242,9 +273,9 @@
     .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .badge-ok { background: var(--ok-dim); color: #34d399; }
     .badge-warn { background: var(--warn-dim); color: #fbbf24; }
-    .badge-danger { background: var(--danger-dim); color: #f87171; }
-    .badge-info { background: var(--info-dim); color: #7dd3fc; }
-    .badge-neutral { background: rgba(148, 163, 184, 0.13); color: #cbd5e1; }
+    .badge-danger { background: var(--danger-dim); color: #fca5a5; }
+    .badge-info { background: var(--info-dim); color: #93c5fd; }
+    .badge-neutral { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
 
     /* ================= LOGIN SCREEN ================= */
     .login-screen {
@@ -258,6 +289,8 @@
       width: 100%;
       max-width: 440px;
       padding: 28px;
+      border-top: 3px solid var(--accent);
+      border-bottom: 3px solid var(--accent-blue);
     }
     .brand-lockup {
       display: flex;
@@ -269,14 +302,14 @@
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #0b0e13;
+      background: linear-gradient(135deg, #dc2626 0%, #dc2626 49%, #2563eb 51%, #2563eb 100%);
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
     }
     .brand-name {
       font-size: 18px;
@@ -309,10 +342,15 @@
       font-size: 13px;
       transition: background 0.15s, color 0.15s;
     }
-    .role-tab.active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    .role-tab:nth-child(odd).active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.35);
+    }
+    .role-tab:nth-child(even).active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
     }
 
     .demo-quick-bar {
@@ -338,16 +376,17 @@
     .app-shell {
       display: flex;
       min-height: 100vh;
+      padding-top: 3px;
     }
 
     .sidebar {
       width: var(--sidebar-w);
-      background: var(--bg-sidebar);
+      background: linear-gradient(180deg, #0d1527 0%, #10111d 55%, #160e16 100%);
       border-right: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
       position: fixed;
-      inset: 0 auto 0 0;
+      inset: 3px auto 0 0;
       z-index: 40;
       transition: transform 0.22s ease;
     }
@@ -391,13 +430,19 @@
       font-size: 13.5px;
       font-weight: 600;
       text-align: left;
-      transition: background 0.14s, color 0.14s;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
     }
-    .nav-item:hover { background: rgba(255,255,255,0.045); color: var(--text-primary); }
-    .nav-item.active {
+    .nav-item:nth-of-type(odd):hover { background: rgba(37, 99, 235, 0.12); color: var(--text-primary); }
+    .nav-item:nth-of-type(even):hover { background: rgba(220, 38, 38, 0.12); color: var(--text-primary); }
+    .nav-item:nth-of-type(odd).active {
+      background: var(--accent-blue-dim);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.36);
+    }
+    .nav-item:nth-of-type(even).active {
       background: var(--accent-dim);
-      color: var(--accent-hover);
-      border-color: rgba(245, 158, 11, 0.2);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.36);
     }
     .nav-item .nav-count {
       margin-left: auto;
@@ -405,11 +450,12 @@
       font-size: 11px;
       padding: 1px 6px;
       border-radius: 99px;
-      background: rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.08);
       color: var(--text-secondary);
     }
-    .nav-item.active .nav-count { background: rgba(245,158,11,0.22); color: var(--accent-hover); }
-    .nav-item .nav-count.alert { background: var(--danger-dim); color: #f87171; }
+    .nav-item:nth-of-type(odd).active .nav-count { background: rgba(37, 99, 235, 0.3); color: #dbeafe; }
+    .nav-item:nth-of-type(even).active .nav-count { background: rgba(220, 38, 38, 0.3); color: #fee2e2; }
+    .nav-item .nav-count.alert { background: var(--danger-dim); color: #fca5a5; }
 
     .sidebar-footer {
       padding: 12px;
@@ -429,7 +475,7 @@
 
     .topbar {
       height: var(--topbar-h);
-      background: rgba(11, 14, 19, 0.85);
+      background: rgba(9, 13, 22, 0.88);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-subtle);
       padding: 0 22px;
@@ -438,7 +484,7 @@
       justify-content: space-between;
       gap: 12px;
       position: sticky;
-      top: 0;
+      top: 3px;
       z-index: 30;
     }
     .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -467,7 +513,7 @@
       color: var(--text-secondary);
     }
     .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-    .sync-dot.demo { background: var(--accent); }
+    .sync-dot.demo { background: var(--accent-blue-hover); }
     .sync-dot.offline { background: var(--danger); }
     .sync-dot.syncing { background: var(--info); animation: pulseSoft 1s infinite; }
     @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -482,7 +528,7 @@
       gap: 18px;
     }
 
-    /* ================= KPI GRID ================= */
+    /* ================= KPI GRID (INTERCALADO AZUL / ROJO) ================= */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -493,6 +539,15 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+    }
+    .kpi-grid .kpi-card:nth-child(odd) {
+      background: linear-gradient(180deg, #162642 0%, #10192b 100%);
+      border-top: 2px solid var(--accent-blue);
+    }
+    .kpi-grid .kpi-card:nth-child(even) {
+      background: linear-gradient(180deg, #2a1520 0%, #1a1118 100%);
+      border-color: rgba(239, 68, 68, 0.18);
+      border-top: 2px solid var(--accent);
     }
     .kpi-label {
       font-size: 12px;
@@ -511,7 +566,7 @@
     }
     .kpi-sub { font-size: 12px; color: var(--text-muted); }
 
-    /* ================= TABLES ================= */
+    /* ================= TABLES (FILAS INTERCALADAS SUAVES AZUL/ROJO) ================= */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -534,11 +589,13 @@
     }
     td {
       padding: 9px 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       vertical-align: middle;
     }
     td.mono, td .mono { white-space: nowrap; }
-    tbody tr:hover { background: rgba(255, 255, 255, 0.024); }
+    tbody tr:nth-child(odd) { background: rgba(37, 99, 235, 0.045); }
+    tbody tr:nth-child(even) { background: rgba(220, 38, 38, 0.045); }
+    tbody tr:hover { background: rgba(59, 130, 246, 0.11); }
     tbody tr:last-child td { border-bottom: none; }
 
     /* ================= TOOLBAR & TABS ================= */
@@ -589,7 +646,8 @@
       transition: background 0.14s, color 0.14s;
     }
     .pill-tab:hover { color: var(--text-primary); }
-    .pill-tab.active { background: var(--bg-elevated); color: var(--text-primary); }
+    .pill-tab:nth-child(odd).active { background: var(--accent-blue); color: #ffffff; }
+    .pill-tab:nth-child(even).active { background: var(--accent); color: #ffffff; }
 
     /* ================= CHARTS & GRIDS ================= */
     .grid-2 {
@@ -639,10 +697,16 @@
       flex-direction: column;
       gap: 6px;
     }
+    .unit-item:nth-child(odd) { border-left: 3px solid var(--accent-blue); }
+    .unit-item:nth-child(even) { border-left: 3px solid var(--accent); background: var(--bg-surface-alt); }
     .unit-item:hover { background: var(--bg-elevated); }
     .unit-item.active {
       background: var(--bg-elevated);
-      border-color: rgba(245, 158, 11, 0.45);
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+    .unit-item:nth-child(even).active {
+      background: #2b1622;
+      border-color: rgba(239, 68, 68, 0.55);
     }
     .plate-tag {
       font-family: var(--font-mono);
@@ -651,7 +715,7 @@
       letter-spacing: 0.06em;
       padding: 2px 7px;
       border-radius: 4px;
-      background: #0b0e13;
+      background: #090d16;
       border: 1px solid var(--border-medium);
       color: var(--text-primary);
       display: inline-block;
@@ -667,7 +731,7 @@
       position: relative;
       height: 360px;
       border-radius: var(--radius-md);
-      background: radial-gradient(circle at 50% 42%, #1d2636 0%, #0d1118 76%);
+      background: radial-gradient(circle at 35% 38%, rgba(37, 99, 235, 0.24) 0%, rgba(220, 38, 38, 0.14) 48%, #090d16 82%);
       border: 1px solid var(--border-subtle);
       overflow: hidden;
       user-select: none;
@@ -951,8 +1015,8 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-name" style="margin:0;font-size:19px;">RutaControl</h1>
-          <div class="brand-sub">Cargas Generales · Flota · Google Sheets</div>
+          <h1 class="brand-name" style="margin:0;font-size:19px;">Arias Lugones</h1>
+          <div class="brand-sub">Cargas Generales · Flota · RutaControl</div>
         </div>
       </div>
 
@@ -962,6 +1026,11 @@
       </div>
 
       <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div id="loginAdminPicker" class="field" style="margin-bottom:14px;">
+          <label for="loginAdminSelect">Administrador</label>
+          <select id="loginAdminSelect"></select>
+        </div>
+
         <div id="loginDriverPicker" class="field hidden" style="margin-bottom:14px;">
           <label for="loginDriverSelect">Seleccioná tu nombre</label>
           <select id="loginDriverSelect"></select>
@@ -970,19 +1039,11 @@
         <div class="field" style="margin-bottom:16px;">
           <label for="loginPinInput" id="loginPinLabel">PIN de Administrador</label>
           <input id="loginPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Ingresá tu PIN" autocomplete="current-password" required />
-          <span class="field-hint" id="loginPinHint">PIN por defecto en modo demo: <span class="mono">1234</span></span>
+          <span class="field-hint" id="loginPinHint">Acceso exclusivo para administradores de Arias Lugones</span>
         </div>
 
         <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-lg btn-block">Ingresar al Panel</button>
       </form>
-
-      <div id="loginDemoQuick" class="demo-quick-bar">
-        <div class="demo-quick-title">Acceso rápido (Modo Demo)</div>
-        <div class="demo-quick-btns">
-          <button id="quickAdminBtn" type="button" class="btn btn-sm" onclick="quickDemoLogin('admin')">Entrar como Admin</button>
-          <button id="quickDriverBtn" type="button" class="btn btn-sm" onclick="quickDemoLogin('driver')">Entrar como Chofer (Carlos)</button>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -999,8 +1060,8 @@
           </svg>
         </div>
         <div>
-          <div class="brand-name">RutaControl</div>
-          <div class="brand-sub" id="sidebarCompanyLabel">Transporte Austral</div>
+          <div class="brand-name" id="sidebarCompanyLabel">Arias Lugones</div>
+          <div class="brand-sub" id="sidebarAdminUser">Administrador</div>
         </div>
       </div>
 
@@ -1092,10 +1153,10 @@
     /* =========================================================================
        RUTACONTROL — CORE STATE, PERSISTENCE & GOOGLE SHEETS / DRIVE SYNC ENGINE
        ========================================================================= */
-    const STORAGE_KEY = 'rutacontrol_db_v1';
-    const SETTINGS_KEY = 'rutacontrol_settings_v1';
-    const QUEUE_KEY = 'rutacontrol_offline_queue_v1';
-    const SESSION_KEY = 'rutacontrol_session_v1';
+    const STORAGE_KEY = 'rutacontrol_db_v2';
+    const SETTINGS_KEY = 'rutacontrol_settings_v2';
+    const QUEUE_KEY = 'rutacontrol_offline_queue_v2';
+    const SESSION_KEY = 'rutacontrol_session_v2';
 
     const TRIP_STATUSES = ['Pendiente', 'En viaje', 'Entregado', 'Cobrado', 'Cancelado'];
     const EXPENSE_CATEGORIES = ['Combustible', 'Peajes', 'Viáticos', 'Carga/Descarga', 'Reparación en ruta', 'Otros'];
@@ -1165,8 +1226,9 @@
 
     function defaultSettings() {
       return {
-        companyName: 'Transporte Austral',
-        adminPin: '1234',
+        companyName: 'Arias Lugones',
+        adminPin: '4648',
+        admins: ['Hector Lugones', 'Mauro Arias'],
         defaultDriverRate: 95000,
         gasUrl: '',
         apiKey: '',
@@ -1276,9 +1338,9 @@
           }
         ],
         choferes: [
-          { id: 'chf_1', nombre: 'Carlos Mendoza', dniCuil: '20-31445982-4', telefono: '+54 9 341 620-1140', pin: '1111', tarifaFijaViaje: 95000, vtoLicencia: addDaysISO(180), vtoLinti: addDaysISO(14), vtoPsicofisico: addDaysISO(92), camionHabitualId: 'flu_1', activo: true, notas: 'Larga distancia Litoral / GBA' },
-          { id: 'chf_2', nombre: 'Martín Quiroga', dniCuil: '20-35891204-7', telefono: '+54 9 341 511-8932', pin: '2222', tarifaFijaViaje: 95000, vtoLicencia: addDaysISO(240), vtoLinti: addDaysISO(130), vtoPsicofisico: addDaysISO(110), camionHabitualId: 'flu_2', activo: true, notas: 'Corredor Cuyo y Centro' },
-          { id: 'chf_3', nombre: 'Diego Álvarez', dniCuil: '20-29104332-1', telefono: '+54 9 341 688-4021', pin: '3333', tarifaFijaViaje: 90000, vtoLicencia: addDaysISO(90), vtoLinti: addDaysISO(45), vtoPsicofisico: addDaysISO(-2), camionHabitualId: 'flu_3', activo: true, notas: 'Renovar psicofísico esta semana' }
+          { id: 'chf_1', nombre: 'Hector Lugones', dniCuil: '', telefono: '', pin: '4648', esAdmin: true, tarifaFijaViaje: 95000, vtoLicencia: addDaysISO(180), vtoLinti: addDaysISO(14), vtoPsicofisico: addDaysISO(92), camionHabitualId: 'flu_1', activo: true, notas: 'Administrador y Chofer' },
+          { id: 'chf_2', nombre: 'Mauro Arias', dniCuil: '', telefono: '', pin: '4648', esAdmin: true, tarifaFijaViaje: 95000, vtoLicencia: addDaysISO(240), vtoLinti: addDaysISO(130), vtoPsicofisico: addDaysISO(110), camionHabitualId: 'flu_2', activo: true, notas: 'Administrador y Chofer' },
+          { id: 'chf_3', nombre: 'Manuel Escobar', dniCuil: '', telefono: '', pin: '3333', esAdmin: false, tarifaFijaViaje: 90000, vtoLicencia: addDaysISO(90), vtoLinti: addDaysISO(45), vtoPsicofisico: addDaysISO(-2), camionHabitualId: 'flu_3', activo: true, notas: 'Chofer' }
         ],
         fleteros: [
           { id: 'flt_1', nombre: 'Transporte San Jorge', cuit: '30-71409811-5', telefono: '+54 9 342 477-9910', patenteHabitual: 'AC 771 RT', choferHabitual: 'Raúl Ferreyra', tarifaFijaViaje: 420000, activo: true, notas: 'Cubre excedentes Rosario - Buenos Aires' },
@@ -1725,7 +1787,7 @@
       };
       const boolFields = {
         clientes: ['activo'],
-        choferes: ['activo'],
+        choferes: ['activo', 'esAdmin'],
         fleteros: ['activo'],
         viajes: ['discriminaIva'],
         gastos: ['pendienteRevision']
@@ -1745,6 +1807,9 @@
         cloud.config.forEach(c => {
           if (c.key === 'companyName' && c.value) settings.companyName = c.value;
           if (c.key === 'adminPin' && c.value) settings.adminPin = String(c.value);
+          if (c.key === 'admins' && c.value) {
+            settings.admins = String(c.value).split(',').map(s => s.trim()).filter(Boolean);
+          }
           if (c.key === 'defaultDriverRate' && c.value) settings.defaultDriverRate = Number(c.value) || 95000;
         });
         saveSettings();
@@ -1799,6 +1864,7 @@
         const configRows = [
           { key: 'companyName', value: settings.companyName },
           { key: 'adminPin', value: settings.adminPin },
+          { key: 'admins', value: getAdminNames().join(', ') },
           { key: 'defaultDriverRate', value: String(settings.defaultDriverRate) }
         ];
         await gasPost({
@@ -1847,23 +1913,40 @@
     });
 
     /* ================= LOGIN & ROLE ROUTING ================= */
-    function populateLoginDrivers() {
+    function getAdminNames() {
+      const fromDrivers = (state?.choferes || [])
+        .filter(c => c.esAdmin && c.activo !== false)
+        .map(c => c.nombre);
+      const fromSettings = Array.isArray(settings.admins) ? settings.admins : [];
+      const merged = Array.from(new Set([...fromDrivers, ...fromSettings].filter(Boolean)));
+      return merged.length ? merged : ['Hector Lugones', 'Mauro Arias'];
+    }
+
+    function populateLoginUsers() {
+      const adminSel = document.getElementById('loginAdminSelect');
+      if (adminSel) {
+        const admins = getAdminNames();
+        adminSel.innerHTML = admins.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      }
       const sel = document.getElementById('loginDriverSelect');
-      const activos = state.choferes.filter(c => c.activo !== false);
-      sel.innerHTML = activos.length
-        ? activos.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)} (PIN demo: ${escapeHtml(c.pin)})</option>`).join('')
-        : '<option value="">No hay choferes cargados</option>';
+      if (sel) {
+        const activos = state.choferes.filter(c => c.activo !== false);
+        sel.innerHTML = activos.length
+          ? activos.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}${c.esAdmin ? ' (Admin / Chofer)' : ''}</option>`).join('')
+          : '<option value="">No hay choferes cargados</option>';
+      }
     }
 
     function setLoginRole(role) {
       loginRole = role;
       document.getElementById('loginTabAdmin').classList.toggle('active', role === 'admin');
       document.getElementById('loginTabDriver').classList.toggle('active', role === 'driver');
+      document.getElementById('loginAdminPicker').classList.toggle('hidden', role !== 'admin');
       document.getElementById('loginDriverPicker').classList.toggle('hidden', role !== 'driver');
       document.getElementById('loginPinLabel').textContent = role === 'admin' ? 'PIN de Administrador' : 'PIN del Chofer';
       document.getElementById('loginSubmitBtn').textContent = role === 'admin' ? 'Ingresar al Panel' : 'Entrar a Mis Viajes';
-      document.getElementById('loginPinHint').innerHTML = role === 'admin'
-        ? `PIN por defecto en modo demo: <span class="mono">${escapeHtml(settings.adminPin)}</span>`
+      document.getElementById('loginPinHint').textContent = role === 'admin'
+        ? `Acceso exclusivo para administradores de ${settings.companyName || 'Arias Lugones'}`
         : 'Vista simplificada de entregas y tickets (sin montos)';
       document.getElementById('loginPinInput').value = '';
     }
@@ -1876,7 +1959,9 @@
           toast('PIN de administrador incorrecto', 'danger');
           return;
         }
-        saveSession({ role: 'admin' });
+        const adminName = document.getElementById('loginAdminSelect')?.value || getAdminNames()[0];
+        const linkedDriver = state.choferes.find(c => c.nombre.toLowerCase() === adminName.toLowerCase());
+        saveSession({ role: 'admin', adminName, linkedDriverId: linkedDriver?.id || '' });
         bootApp();
       } else {
         const driverId = document.getElementById('loginDriverSelect').value;
@@ -1891,28 +1976,28 @@
       }
     }
 
-    function quickDemoLogin(role) {
-      if (role === 'admin') {
-        saveSession({ role: 'admin' });
-      } else {
-        const firstDriver = state.choferes.find(c => c.activo !== false);
-        if (!firstDriver) return toast('No hay choferes cargados', 'warn');
-        saveSession({ role: 'driver', driverId: firstDriver.id });
-      }
-      bootApp();
-    }
-
     function openDriverPreview() {
-      const firstDriver = state.choferes.find(c => c.activo !== false);
-      if (!firstDriver) return toast('Primero creá al menos un chofer', 'warn');
-      saveSession({ role: 'driver', driverId: firstDriver.id, returnToAdmin: true });
+      const targetDriver = (session?.linkedDriverId && state.choferes.find(c => c.id === session.linkedDriverId))
+        || state.choferes.find(c => c.activo !== false);
+      if (!targetDriver) return toast('Primero creá al menos un chofer', 'warn');
+      saveSession({
+        role: 'driver',
+        driverId: targetDriver.id,
+        returnToAdmin: true,
+        adminName: session?.adminName || getAdminNames()[0],
+        linkedDriverId: session?.linkedDriverId || targetDriver.id
+      });
       bootApp();
     }
 
     function logout() {
       destroyStudio3D();
       if (session?.returnToAdmin) {
-        saveSession({ role: 'admin' });
+        saveSession({
+          role: 'admin',
+          adminName: session.adminName || getAdminNames()[0],
+          linkedDriverId: session.linkedDriverId || ''
+        });
         bootApp();
         return;
       }
@@ -1926,9 +2011,10 @@
     }
 
     function bootApp() {
-      populateLoginDrivers();
-      document.getElementById('loginDemoQuick').classList.toggle('hidden', !settings.isDemo);
-      document.getElementById('sidebarCompanyLabel').textContent = settings.companyName || 'Transporte';
+      populateLoginUsers();
+      document.getElementById('sidebarCompanyLabel').textContent = settings.companyName || 'Arias Lugones';
+      const adminSub = document.getElementById('sidebarAdminUser');
+      if (adminSub) adminSub.textContent = session?.adminName ? `Admin · ${session.adminName}` : 'Administrador';
 
       const loginEl = document.getElementById('loginScreen');
       const adminEl = document.getElementById('adminShell');
@@ -2137,8 +2223,8 @@
             <div class="panel-header">
               <h3 class="panel-title">Ingresos vs. Egresos — Últimos 6 meses</h3>
               <div style="display:flex;gap:12px;font-size:12px;color:var(--text-secondary);">
-                <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#f59e0b;margin-right:5px;"></span>Ingresos</span>
-                <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#475569;margin-right:5px;"></span>Egresos</span>
+                <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#3b82f6;margin-right:5px;"></span>Ingresos</span>
+                <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ef4444;margin-right:5px;"></span>Egresos</span>
                 <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#10b981;margin-right:5px;"></span>Neto</span>
               </div>
             </div>
@@ -2243,8 +2329,8 @@
         bars += `
           <g>
             <title>${s.month} | Ingresos: ${fmtARS(s.ing)} | Egresos: ${fmtARS(s.egr)} | Neto: ${fmtARS(s.neto)}</title>
-            <rect x="${gx}" y="${padT + plotH - hIng}" width="${bw}" height="${hIng}" rx="3" fill="#f59e0b" opacity="0.92"/>
-            <rect x="${gx + bw + 4}" y="${padT + plotH - hEgr}" width="${bw}" height="${hEgr}" rx="3" fill="#475569" opacity="0.9"/>
+            <rect x="${gx}" y="${padT + plotH - hIng}" width="${bw}" height="${hIng}" rx="3" fill="#3b82f6" opacity="0.94"/>
+            <rect x="${gx + bw + 4}" y="${padT + plotH - hEgr}" width="${bw}" height="${hEgr}" rx="3" fill="#ef4444" opacity="0.9"/>
             <rect x="${gx + (bw + 4) * 2}" y="${padT + plotH - hNet}" width="${bw}" height="${hNet}" rx="3" fill="${s.neto >= 0 ? '#10b981' : '#ef4444'}" opacity="0.92"/>
             <text x="${padL + idx * groupW + groupW / 2}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">${s.month}</text>
           </g>
@@ -3347,11 +3433,11 @@
       const key = new THREE.DirectionalLight(0xffffff, 1.15);
       key.position.set(5, 7, 6);
       scene.add(key);
-      const rim = new THREE.DirectionalLight(0xf59e0b, 0.55);
+      const rim = new THREE.DirectionalLight(0xef4444, 0.65);
       rim.position.set(-5, 3, -4);
       scene.add(rim);
-      const fill = new THREE.DirectionalLight(0x38bdf8, 0.35);
-      fill.position.set(0, -4, 4);
+      const fill = new THREE.DirectionalLight(0x3b82f6, 0.55);
+      fill.position.set(4, -3, 4);
       scene.add(fill);
 
       // Floor pedestal ring
@@ -3823,7 +3909,10 @@
         return `
           <tr>
             <td>
-              <div style="font-weight:700;">${escapeHtml(c.nombre)}</div>
+              <div style="font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span>${escapeHtml(c.nombre)}</span>
+                ${c.esAdmin ? '<span class="badge badge-danger">Admin</span>' : ''}
+              </div>
               <div class="text-muted mono" style="font-size:11.5px;">CUIL ${escapeHtml(c.dniCuil || '—')} · PIN ${escapeHtml(c.pin)}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
                 ${docBadge(c.vtoLicencia, 'Lic')}
@@ -3999,7 +4088,7 @@
       const ex = id ? state.choferes.find(c => c.id === id) : null;
       const c = ex || {
         id: '', nombre: '', dniCuil: '', telefono: '', pin: String(Math.floor(1000 + Math.random() * 9000)),
-        tarifaFijaViaje: settings.defaultDriverRate,
+        esAdmin: false, tarifaFijaViaje: settings.defaultDriverRate,
         vtoLicencia: addDaysISO(180), vtoLinti: addDaysISO(180), vtoPsicofisico: addDaysISO(180),
         camionHabitualId: '', activo: true, notas: ''
       };
@@ -4023,6 +4112,12 @@
             <div class="field"><label>Vto. LiNTI</label><input id="dfLinti" type="date" value="${escapeHtml(c.vtoLinti)}" /></div>
             <div class="field"><label>Vto. Psicofísico</label><input id="dfPsico" type="date" value="${escapeHtml(c.vtoPsicofisico)}" /></div>
             <div class="field"><label>Notas</label><input id="dfNotas" value="${escapeHtml(c.notas)}" /></div>
+            <div class="field col-span-2">
+              <label class="checkbox-row">
+                <input id="dfEsAdmin" type="checkbox" ${c.esAdmin ? 'checked' : ''} />
+                <span>También es Administrador (aparece en el ingreso de Administración)</span>
+              </label>
+            </div>
           </div>
         </form>
       `, `
@@ -4040,6 +4135,7 @@
         dniCuil: document.getElementById('dfDni').value.trim(),
         telefono: document.getElementById('dfTel').value.trim(),
         pin: document.getElementById('dfPin').value.trim(),
+        esAdmin: document.getElementById('dfEsAdmin').checked,
         tarifaFijaViaje: Number(document.getElementById('dfTarifa').value) || 0,
         camionHabitualId: document.getElementById('dfCamion').value,
         vtoLicencia: document.getElementById('dfLic').value,
@@ -4413,6 +4509,10 @@
                   <label>Nombre de la empresa</label>
                   <input id="cfgCompany" required value="${escapeHtml(settings.companyName)}" />
                 </div>
+                <div class="field">
+                  <label>Administradores (separados por coma)</label>
+                  <input id="cfgAdmins" required value="${escapeHtml(getAdminNames().join(', '))}" placeholder="Ej: Hector Lugones, Mauro Arias" />
+                </div>
                 <div class="form-grid">
                   <div class="field">
                     <label>PIN de Administrador</label>
@@ -4483,11 +4583,13 @@
 
     function saveBizConfig(e) {
       e.preventDefault();
-      settings.companyName = document.getElementById('cfgCompany').value.trim() || 'Transporte';
-      settings.adminPin = document.getElementById('cfgAdminPin').value.trim() || '1234';
+      settings.companyName = document.getElementById('cfgCompany').value.trim() || 'Arias Lugones';
+      settings.admins = document.getElementById('cfgAdmins').value.split(',').map(s => s.trim()).filter(Boolean);
+      settings.adminPin = document.getElementById('cfgAdminPin').value.trim() || '4648';
       settings.defaultDriverRate = Number(document.getElementById('cfgDriverRate').value) || 0;
       saveSettings();
       enqueueOp({ type: 'upsert', sheet: 'Config', record: { key: 'companyName', value: settings.companyName } });
+      enqueueOp({ type: 'upsert', sheet: 'Config', record: { key: 'admins', value: settings.admins.join(', ') } });
       enqueueOp({ type: 'upsert', sheet: 'Config', record: { key: 'adminPin', value: settings.adminPin } });
       enqueueOp({ type: 'upsert', sheet: 'Config', record: { key: 'defaultDriverRate', value: String(settings.defaultDriverRate) } });
       toast('Ajustes guardados', 'ok');

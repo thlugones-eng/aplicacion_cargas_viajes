@@ -30,7 +30,7 @@ var SHEETS_SCHEMA = {
     'vtoRto', 'vtoSeguro', 'vtoRuta', 'vtoSenasa', 'estado', 'notas'
   ],
   Choferes: [
-    'id', 'nombre', 'dniCuil', 'telefono', 'pin', 'tarifaFijaViaje',
+    'id', 'nombre', 'dniCuil', 'telefono', 'pin', 'esAdmin', 'tarifaFijaViaje',
     'vtoLicencia', 'vtoLinti', 'vtoPsicofisico', 'camionHabitualId', 'activo', 'notas'
   ],
   Fleteros: [

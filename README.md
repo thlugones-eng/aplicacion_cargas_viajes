@@ -1,6 +1,6 @@
-# RutaControl — Gestión de Cargas Generales y Flota
+# Arias Lugones — Gestión de Cargas Generales y Flota (RutaControl)
 
-Aplicación web autocontenida en un único archivo [`index.html`](./index.html) diseñada para administradores de empresas de transporte de cargas generales en camión, con sincronización opcional a **Google Sheets + Google Drive** mediante [`Code.gs`](./Code.gs) y **vista móvil simplificada para choferes**.
+Aplicación web autocontenida en un único archivo [`index.html`](./index.html) diseñada para administradores de **Arias Lugones**, con sincronización opcional a **Google Sheets + Google Drive** mediante [`Code.gs`](./Code.gs) y **vista móvil simplificada para choferes**.
 
 ## Funcionalidades principales
 
@@ -14,16 +14,11 @@ Aplicación web autocontenida en un único archivo [`index.html`](./index.html) 
 - **Gastos de viaje**: combustible, peajes, viáticos, reparaciones y tickets subidos por choferes con acceso a la foto del comprobante.
 - **Vista Chofer (celular)**: ingreso con nombre + PIN, **sin montos de ningún tipo**; permite iniciar viajes, marcar entregas con foto de remito firmado y subir fotos de tickets de gastos (comprimidas automáticamente para 4G y con **cola offline** cuando no hay señal en ruta).
 
-## Probar al instante (Modo Demo)
+## Acceso inicial
 
-Abrí [`index.html`](./index.html) directamente en el navegador:
-- **Administrador**: PIN `1234` (o botón *Entrar como Admin*).
-- **Choferes demo**:
-  - Carlos Mendoza: PIN `1111`
-  - Martín Quiroga: PIN `2222`
-  - Diego Álvarez: PIN `3333`
-
-Desde **Google Sheets y Ajustes** podés borrar los datos demo en 1 clic para empezar en cero.
+- **Administradores**: Hector Lugones y Mauro Arias (también habilitados como choferes).
+- **Choferes**: Hector Lugones, Mauro Arias y Manuel Escobar.
+- Desde **Google Sheets y Ajustes** podés actualizar el PIN de administrador, los nombres o limpiar los datos de ejemplo en 1 clic.
 
 ## Conectar con Google Sheets y Google Drive (gratis)
 
